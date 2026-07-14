@@ -98,7 +98,9 @@ All collections live under the single `DB` object (seeded from `seed`). Records 
 ### 5.1 Entities
 
 **`users`** — the single people directory (sign-in accounts **and** the host/recipient pool)
-`{ id, name, email, role, branch, dept, empId, pass }`
+`{ id, name, email, role, branch, dept, empId, pass, mustChangePassword }`
+- **Self-service password change:** the top-bar **Profile** button (`profileModal` → `changeMyPassword`) lets any signed-in user change their own password (current + new + confirm).
+- **Forced change on first login / after admin reset:** new users (`saveUser`) and admin-reset users (`saveResetPwd`) get `mustChangePassword:true`. On login, `doLogin` opens a non-dismissable `forcePasswordModal` (`submitForcedPassword`); the `window.FORCE_PW` flag makes any close attempt sign out instead of bypassing. Clears the flag once a new password is set.
 - Any user except a `kiosk` device account can be selected as a host, delivery recipient, or gate-pass requester. These pickers are **type-ahead** (`hostInput()` → `<input list=datalist>` of user names) rather than dropdowns, so they scale as staff grows. `hostUsers()` is the source; `hostDept()` supplies the gate-pass department and `hostEmail()` resolves the notification address. (There is no separate `hosts` collection — the earlier one was removed.)
 - `empId` (Employee ID) is an optional field shown in the Users table + Add/Edit form + welcome email, and included in user search.
 - **Company** fields on check-in and kiosk use `companyInput()` — a text input with a datalist of previously-seen company names (type-ahead suggestions).

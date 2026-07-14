@@ -256,6 +256,7 @@
       <div class="who">
         <div class="avatar" id="userAv">A</div>
         <div><div class="nm" id="userNm">Admin</div><div class="rl" id="userRl">admin</div></div>
+        <button class="btn ghost sm" onclick="profileModal()">Profile</button>
         <button class="btn ghost sm" onclick="logout()">Logout</button>
       </div>
     </div>
@@ -411,14 +412,16 @@ function doLogin(){
   const email=document.getElementById('loginEmail').value.trim().toLowerCase();
   const pass=document.getElementById('loginPass').value;
   const u=DB.users.find(x=>x.email.toLowerCase()===email && x.pass===pass);
-  if(!u){toast('Invalid credentials. Try a demo account.','err');return;}
+  if(!u){toast('Invalid email or password','err');return;}
   SESSION=u; BRANCH=u.branch;
   document.getElementById('login').style.display='none';
+  document.getElementById('loginPass').value='';
   if(u.role==='kiosk'){ document.getElementById('app').style.display='none'; launchKiosk(); return; }
   CURRENT=(u.role==='employee')?'myinvites':'dashboard';
   document.getElementById('app').style.display='block';
   buildNav(); render();
   toast('Welcome back, '+u.name.split(' ')[0]+'!','ok');
+  if(SESSION.mustChangePassword){ window.FORCE_PW=true; forcePasswordModal(); }
 }
 function logout(){
   if(SESSION && DB.autoBackup && SESSION.role==='admin'){
@@ -1278,7 +1281,7 @@ function saveUser(id){ const name=val('u_name'),email=val('u_email'); if(!name||
   const role=val('u_role'), branch=val('u_branch'), dept=val('u_dept'), empId=val('u_empid');
   if(id){ const u=DB.users.find(x=>x.id===id); if(u){u.name=name;u.email=email;u.role=role;u.branch=branch;u.dept=dept;u.empId=empId;} save(); closeModal(); toast('User updated','ok'); render(); renderDemoChips(); return; }
   const pass=val('u_pass')||'1234';
-  DB.users.push({id:uid(),name,email,role,branch,dept,empId,pass}); save(); closeModal(); toast('User created · welcome email sent','ok'); render(); renderDemoChips();
+  DB.users.push({id:uid(),name,email,role,branch,dept,empId,pass,mustChangePassword:true}); save(); closeModal(); toast('User created · welcome email sent','ok'); render(); renderDemoChips();
   emailNotify(email,{subject:'Your VisitorFlow account is ready',heading:'Welcome to VisitorFlow',subtitle:'Your account has been created',greeting:'Hi '+name.split(' ')[0]+',',intro:'An account has been created for you on BRND.ME VisitorFlow. Use the details below to sign in.',rows:[{label:'Sign-in URL',value:location.origin},{label:'Email',value:email}].concat(empId?[{label:'Employee ID',value:empId}]:[]).concat([{label:'Temporary password',value:pass},{label:'Role',value:(ROLES[role]||{}).label||role},{label:'Location',value:branch}]),callout:{text:'🔐 Please sign in and change your password from your profile / ask an admin to reset it. Keep these credentials confidential.',tone:'blue'}}); }
 function delUser(id){ const u=DB.users.find(x=>x.id===id); if(!confirm('Remove user "'+u.name+'"? They will no longer be able to sign in.'))return;
   DB.users=DB.users.filter(u=>u.id!==id); save(); toast('User removed','ok'); render(); renderDemoChips(); }
@@ -1291,7 +1294,50 @@ function resetPwdModal(id){
 }
 function saveResetPwd(id){
   const p=val('rp_pass'); if(!p){toast('Enter a new password','err');return;}
-  const u=DB.users.find(x=>x.id===id); u.pass=p; save(); closeModal(); toast('Password reset for '+u.name,'ok'); renderDemoChips();
+  const u=DB.users.find(x=>x.id===id); u.pass=p; u.mustChangePassword=true; save(); closeModal(); toast('Password reset for '+u.name+' — they must set a new one on next sign-in','ok'); renderDemoChips();
+}
+
+/* ---- self-service: my profile / change my own password ---- */
+function profileModal(){
+  const u=SESSION; if(!u)return;
+  openModal('My profile',`
+    <div class="row2"><div class="field"><label>Name</label><input class="inp" value="${(u.name||'').replace(/"/g,'&quot;')}" disabled></div>
+    <div class="field"><label>Role</label><input class="inp" value="${ROLES[u.role].label}" disabled></div></div>
+    <div class="row2"><div class="field"><label>Email</label><input class="inp" value="${(u.email||'').replace(/"/g,'&quot;')}" disabled></div>
+    <div class="field"><label>Employee ID</label><input class="inp" value="${(u.empId||'—').replace(/"/g,'&quot;')}" disabled></div></div>
+    <div style="border-top:1px solid var(--line);margin:6px 0 14px"></div>
+    <h4 style="font-size:14px;margin-bottom:8px">Change password</h4>
+    <div class="field"><label>Current password *</label><input class="inp" type="password" id="pf_cur" autocomplete="off"></div>
+    <div class="row2"><div class="field"><label>New password *</label><input class="inp" type="password" id="pf_new" autocomplete="new-password"></div>
+    <div class="field"><label>Confirm new password *</label><input class="inp" type="password" id="pf_new2" autocomplete="new-password"></div></div>
+  `,`<button class="btn ghost" onclick="closeModal()">Close</button><button class="btn" onclick="changeMyPassword()">Update password</button>`);
+}
+function changeMyPassword(){
+  const cur=val('pf_cur'), n=val('pf_new'), n2=val('pf_new2');
+  if(!cur||!n||!n2){toast('All password fields are required','err');return;}
+  if(cur!==SESSION.pass){toast('Current password is incorrect','err');return;}
+  if(n.length<4){toast('New password must be at least 4 characters','err');return;}
+  if(n===cur){toast('New password must be different from the current one','err');return;}
+  if(n!==n2){toast('New passwords do not match','err');return;}
+  const u=DB.users.find(x=>x.id===SESSION.id); if(!u){toast('Account not found','err');return;}
+  u.pass=n; u.mustChangePassword=false; SESSION.pass=n; SESSION.mustChangePassword=false;
+  save(); closeModal(); toast('Password updated','ok');
+}
+/* ---- forced change on first login / after an admin reset ---- */
+function forcePasswordModal(){
+  openModal('Set your password',`
+    <p style="color:var(--muted);font-size:13px;margin-bottom:14px">🔐 For your security, please set your own password before continuing. You're signed in as <b>${(SESSION.name||'').replace(/"/g,'&quot;')}</b>.</p>
+    <div class="row2"><div class="field"><label>New password *</label><input class="inp" type="password" id="fp_new" autocomplete="new-password"></div>
+    <div class="field"><label>Confirm new password *</label><input class="inp" type="password" id="fp_new2" autocomplete="new-password"></div></div>
+  `,`<button class="btn" onclick="submitForcedPassword()">Set password &amp; continue</button>`);
+}
+function submitForcedPassword(){
+  const n=val('fp_new'), n2=val('fp_new2');
+  if(!n||!n2){toast('Enter and confirm your new password','err');return;}
+  if(n.length<4){toast('Password must be at least 4 characters','err');return;}
+  if(n!==n2){toast('Passwords do not match','err');return;}
+  const u=DB.users.find(x=>x.id===SESSION.id); if(u){u.pass=n;u.mustChangePassword=false;} SESSION.pass=n; SESSION.mustChangePassword=false;
+  window.FORCE_PW=false; save(); closeModal(); toast('Password set — welcome, '+SESSION.name.split(' ')[0]+'!','ok');
 }
 
 /* ============================ SETTINGS ============================ */
@@ -1543,7 +1589,7 @@ function val(id){const e=document.getElementById(id);return e?e.value.trim():'';
 function purposeToggle(pfx){ const sel=document.getElementById(pfx+'_purpose'); const w=document.getElementById(pfx+'_purpose_other_wrap'); if(sel&&w) w.style.display=(sel.value==='Other')?'':'none'; }
 function purposeVal(pfx){ const sel=document.getElementById(pfx+'_purpose'); if(!sel) return ''; return sel.value==='Other'?(val(pfx+'_purpose_other')||'Other'):sel.value; }
 function openModal(title,body,footer){document.getElementById('modal').innerHTML=`<div class="mh"><h3>${title}</h3><button class="x" onclick="closeModal()">×</button></div><div class="mb">${body}</div><div class="mf">${footer}</div>`;document.getElementById('modalBg').classList.add('show');}
-function closeModal(){document.getElementById('modalBg').classList.remove('show');}
+function closeModal(){ if(window.FORCE_PW){ window.FORCE_PW=false; document.getElementById('modalBg').classList.remove('show'); logout(); return; } document.getElementById('modalBg').classList.remove('show'); }
 document.getElementById('modalBg').addEventListener('click',e=>{if(e.target.id==='modalBg')closeModal();});
 
 function toast(msg,type){const t=document.createElement('div');t.className='toast '+(type||'');t.innerHTML=(type==='ok'?'✅ ':type==='err'?'⛔ ':type==='warn'?'⚠️ ':'')+msg;document.getElementById('toast').appendChild(t);setTimeout(()=>{t.style.opacity='0';t.style.transform='translateX(40px)';setTimeout(()=>t.remove(),250);},3200);}
