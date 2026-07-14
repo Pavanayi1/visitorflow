@@ -3,6 +3,7 @@ const express = require('express');
 const nodemailer = require('nodemailer');
 const { ImapFlow } = require('imapflow');
 const { simpleParser } = require('mailparser');
+const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
 
@@ -10,6 +11,7 @@ const DATA_DIR = process.env.DATA_DIR || '/data';
 const CFG_PATH = path.join(DATA_DIR, 'smtp.json');
 const DB_PATH = path.join(DATA_DIR, 'db.json');
 const MAILLOG_PATH = path.join(DATA_DIR, 'maillog.json');
+const MASTER_PATH = path.join(DATA_DIR, 'masterpw.json');
 const PORT = process.env.PORT || 3000;
 
 const app = express();
@@ -216,6 +218,34 @@ app.post('/api/notify', async (req, res) => {
 
 app.get('/api/logs', (req, res) => { const n = Math.min(parseInt(req.query.limit, 10) || 100, 300); res.json({ logs: MAILLOG.slice(0, n) }); });
 app.post('/api/logs/clear', (req, res) => { MAILLOG = []; try { fs.writeFileSync(MAILLOG_PATH, '[]'); } catch (e) {} res.json({ ok: true }); });
+
+/* ---------------- One-time master passwords (protect mail log + reset) ---------------- */
+function sha256hex(s) { return crypto.createHash('sha256').update(String(s), 'utf8').digest('hex'); }
+function readMaster() { try { return JSON.parse(fs.readFileSync(MASTER_PATH, 'utf8')); } catch (e) { return null; } }
+function writeMaster(o) { try { fs.mkdirSync(DATA_DIR, { recursive: true }); } catch (e) {} fs.writeFileSync(MASTER_PATH, JSON.stringify(o)); }
+function normCode(c) { return String(c || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); } // ignore case, spaces, dashes
+
+app.get('/api/master/status', (req, res) => {
+  const m = readMaster();
+  if (!m || !Array.isArray(m.codes)) return res.json({ configured: false, total: 0, used: 0, remaining: 0 });
+  const used = m.codes.filter(c => c.used).length;
+  res.json({ configured: true, total: m.codes.length, used, remaining: m.codes.length - used, generatedAt: m.generatedAt || null });
+});
+
+app.post('/api/master/verify', (req, res) => {
+  const m = readMaster();
+  const purpose = (req.body && req.body.purpose) || 'operation';
+  if (!m || !Array.isArray(m.codes)) return res.json({ ok: false, error: 'Master passwords not set up on the server' });
+  const h = sha256hex(normCode(req.body && req.body.code));
+  const entry = m.codes.find(c => c.h === h);
+  if (!entry) { logEvent({ type: 'master', to: '', subject: purpose, status: 'error', detail: 'invalid master password' }); return res.json({ ok: false, error: 'Invalid master password' }); }
+  if (entry.used) { logEvent({ type: 'master', to: '', subject: purpose, status: 'error', detail: 'master password already used' }); return res.json({ ok: false, error: 'This master password has already been used' }); }
+  entry.used = true; entry.usedAt = new Date().toISOString(); entry.usedFor = purpose;
+  writeMaster(m);
+  const remaining = m.codes.filter(c => !c.used).length;
+  logEvent({ type: 'master', to: '', subject: purpose, status: 'applied', detail: 'one-time master password consumed · ' + remaining + ' remaining' });
+  res.json({ ok: true, remaining });
+});
 
 /* ---------------- Email-reply approval (IMAP poller) ---------------- */
 function rid() { return Math.random().toString(36).slice(2, 9); }

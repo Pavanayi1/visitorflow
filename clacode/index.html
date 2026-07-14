@@ -1616,23 +1616,37 @@ async function testSmtp(){
   try{ const r=await fetch('/api/test',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({to})}); const j=await r.json(); j.sent?toast('Test email sent to '+to,'ok'):toast('Test failed: '+(j.error||'unknown'),'err'); }
   catch(e){ toast('Test failed — email backend unreachable','err'); }
 }
-async function mailLog(){
+/* One-time master-password gate (validated + consumed server-side) */
+async function requireMaster(purpose,cb){
+  const code=prompt('Enter a one-time MASTER PASSWORD to '+purpose+'.\nEach password works only once.');
+  if(code===null) return;
+  if(!code.trim()){ toast('Master password required','err'); return; }
+  try{
+    const r=await fetch('/api/master/verify',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:code.trim(),purpose})});
+    const j=await r.json();
+    if(j.ok){ toast('Authorised · '+j.remaining+' master passwords left','ok'); cb(); }
+    else { toast(j.error||'Not authorised','err'); }
+  }catch(e){ toast('Cannot reach server to verify master password','err'); }
+}
+function mailLog(){ mailLogView(); }
+async function mailLogView(){
   let logs=[];
   try{ const r=await fetch('/api/logs?limit=200',{cache:'no-store'}); const j=await r.json(); logs=j.logs||[]; }
   catch(e){ toast('Email backend unreachable','err'); return; }
   const fmt=t=>{ try{return new Date(t).toLocaleString('en-IN',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:true});}catch(e){return t;} };
   const esc=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
   const stB=s=>{ const m={sent:['b-in','Sent'],applied:['b-in','Applied'],error:['b-rej','Error'],skipped:['b-out','Skipped'],ignored:['b-pend','Ignored']}; const [c,l]=m[s]||['b-out',s]; return `<span class="badge ${c}">${l}</span>`; };
-  const tyB=t=>({notify:'✉️ Notify',test:'🧪 Test',approval:'✅ Approval',imap:'📥 IMAP'}[t]||t);
+  const tyB=t=>({notify:'✉️ Notify',test:'🧪 Test',approval:'✅ Approval',imap:'📥 IMAP',master:'🔑 Master'}[t]||t);
   const rows=logs.length?logs.map(e=>`<tr><td style="white-space:nowrap;font-size:12px">${fmt(e.ts)}</td><td style="white-space:nowrap;font-size:12px">${tyB(e.type)}</td><td style="font-size:12px">${esc(e.to)||'—'}</td><td style="font-size:12px">${esc(e.subject)}${e.detail?`<br><span style="color:var(--muted);font-size:11px">${esc(e.detail)}</span>`:''}</td><td>${stB(e.status)}</td></tr>`).join(''):`<tr><td colspan="5">${emptyState('No mail activity logged yet','Sent notifications, tests and email approvals will appear here')}</td></tr>`;
   openModal('Mail log — notification delivery ('+logs.length+')',
     `<div style="overflow:auto"><table><thead><tr><th>Time</th><th>Type</th><th>Recipient</th><th>Subject / detail</th><th>Status</th></tr></thead><tbody>${rows}</tbody></table></div>`,
-    `<button class="btn ghost danger" onclick="mailLogClear()">Clear log</button><div style="flex:1"></div><button class="btn ghost" onclick="mailLog()">↻ Refresh</button><button class="btn" onclick="closeModal()">Close</button>`);
+    `<button class="btn ghost danger" onclick="mailLogClear()">Clear log</button><div style="flex:1"></div><button class="btn ghost" onclick="mailLogView()">↻ Refresh</button><button class="btn" onclick="closeModal()">Close</button>`);
 }
-async function mailLogClear(){ if(!confirm('Clear the mail log?'))return; try{ await fetch('/api/logs/clear',{method:'POST'}); toast('Mail log cleared','ok'); mailLog(); }catch(e){ toast('Could not clear log','err'); } }
-function resetWorkspace(){
-  const t=prompt('This permanently clears ALL records (visitors, invites, deliveries, gate passes, hosts) and keeps only the admin account. This cannot be undone.\n\nType RESET to confirm:');
-  if(t!=='RESET'){ if(t!==null)toast('Reset cancelled','warn'); return; }
+function mailLogClear(){ requireMaster('clear the mail log', mailLogClearDo); }
+async function mailLogClearDo(){ try{ await fetch('/api/logs/clear',{method:'POST'}); toast('Mail log cleared','ok'); mailLogView(); }catch(e){ toast('Could not clear log','err'); } }
+function resetWorkspace(){ requireMaster('reset ALL data', resetWorkspaceDo); }
+function resetWorkspaceDo(){
+  if(!confirm('This permanently clears ALL records (visitors, invites, deliveries, gate passes) and keeps only the admin account. This cannot be undone. Continue?')) return;
   localStorage.removeItem('vms_db'); DB=JSON.parse(JSON.stringify(seed)); save();
   SESSION=null; document.getElementById('app').style.display='none'; document.getElementById('login').style.display='flex';
   toast('Workspace reset — please sign in again','ok');
