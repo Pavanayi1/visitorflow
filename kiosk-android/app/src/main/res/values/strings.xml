@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">VisitorFlow Kiosk</string>
+    <!-- The reception server URL. Change the IP/port here and rebuild if the server moves. -->
+    <string name="kiosk_url">http://172.16.0.26:8080/?kiosk=1</string>
+</resources>

@@ -1,0 +1,23 @@
+services:
+  backend:
+    build: ./backend
+    image: visitorflow-backend:latest
+    container_name: visitorflow-backend
+    restart: unless-stopped
+    environment:
+      - TZ=Asia/Kolkata
+    volumes:
+      - vf_data:/data
+
+  visitorflow:
+    build: .
+    image: visitorflow:latest
+    container_name: visitorflow
+    ports:
+      - "172.16.0.26:8080:80"
+    restart: unless-stopped
+    depends_on:
+      - backend
+
+volumes:
+  vf_data:

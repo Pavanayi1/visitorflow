@@ -1,0 +1,1808 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VisitorFlow — Visitor Management System</title>
+<style>
+  :root{
+    --brand:#2563eb; --brand-dark:#1e40af; --brand-light:#eff6ff;
+    --ink:#0f172a; --muted:#64748b; --line:#e2e8f0; --bg:#f1f5f9; --card:#ffffff;
+    --green:#16a34a; --green-bg:#dcfce7; --amber:#d97706; --amber-bg:#fef3c7;
+    --red:#dc2626; --red-bg:#fee2e2; --purple:#7c3aed; --purple-bg:#f3e8ff;
+    --radius:12px; --shadow:0 1px 3px rgba(15,23,42,.08),0 1px 2px rgba(15,23,42,.04);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:14px;line-height:1.5}
+  button{font-family:inherit;cursor:pointer}
+  input,select,textarea{font-family:inherit;font-size:14px}
+  .hidden{display:none!important}
+
+  /* LOGIN */
+  #login{min-height:100vh;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#1e3a8a,#2563eb 55%,#3b82f6)}
+  .login-card{background:#fff;border-radius:16px;box-shadow:0 20px 50px rgba(0,0,0,.3);width:400px;max-width:92vw;padding:36px 34px}
+  .logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:22px;color:var(--brand)}
+  .logo .dot{width:30px;height:30px;border-radius:8px;background:var(--brand);color:#fff;display:grid;place-items:center;font-size:16px}
+  .logo img{height:26px;width:auto;display:block}
+  .brandwrap{display:flex;align-items:center;gap:10px}
+  .brandwrap .vf{font-weight:800;font-size:20px;color:var(--brand)}
+  .brandwrap .by{font-size:11px;color:var(--muted);font-weight:600}
+  .sidebar .logo-box{padding:0 20px 18px}
+  .sidebar .logo-pill{background:#fff;border-radius:9px;padding:8px 12px;display:inline-flex;align-items:center}
+  .sidebar .logo-pill img{height:22px}
+  .sidebar .prod{color:#fff;font-weight:800;font-size:16px;margin-top:10px;display:flex;align-items:center;gap:8px}
+  .sidebar .prod .dot{width:26px;height:26px;border-radius:7px;background:var(--brand);display:grid;place-items:center;font-size:14px}
+  .login-card h1{font-size:18px;margin:22px 0 4px}
+  .login-card p.sub{color:var(--muted);margin-bottom:20px}
+  label.fld{display:block;font-weight:600;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin:14px 0 6px}
+  .inp{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:9px;background:#fff;outline:none;transition:.15s}
+  .inp:focus{border-color:var(--brand);box-shadow:0 0 0 3px var(--brand-light)}
+  .btn{background:var(--brand);color:#fff;border:none;padding:11px 16px;border-radius:9px;font-weight:600;transition:.15s}
+  .btn:hover{background:var(--brand-dark)}
+  .btn.full{width:100%;margin-top:20px;padding:12px}
+  .btn.ghost{background:#fff;color:var(--ink);border:1px solid var(--line)}
+  .btn.ghost:hover{background:var(--bg)}
+  .btn.sm{padding:6px 12px;font-size:13px;border-radius:8px}
+  .btn.danger{background:var(--red)} .btn.danger:hover{background:#b91c1c}
+  .btn.ok{background:var(--green)} .btn.ok:hover{background:#15803d}
+  .demo-accts{margin-top:18px;border-top:1px solid var(--line);padding-top:16px}
+  .demo-accts .t{font-size:12px;color:var(--muted);margin-bottom:8px}
+  #demoChips{max-height:250px;overflow-y:auto;padding-right:4px}
+  .demo-chip{display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border:1px solid var(--line);border-radius:8px;margin-bottom:7px;cursor:pointer;transition:.15s}
+  .demo-chip:hover{border-color:var(--brand);background:var(--brand-light)}
+  .demo-chip b{font-size:13px} .demo-chip span{font-size:12px;color:var(--muted)}
+
+  /* APP LAYOUT */
+  #app{display:none;min-height:100vh}
+  .sidebar{position:fixed;top:0;left:0;bottom:0;width:230px;background:#0f172a;color:#cbd5e1;display:flex;flex-direction:column;padding:18px 0}
+  .sidebar .logo{color:#fff;padding:0 20px 18px;font-size:18px}
+  .sidebar .logo .dot{background:var(--brand)}
+  .nav-item{display:flex;align-items:center;gap:11px;padding:10px 20px;color:#94a3b8;font-weight:500;cursor:pointer;border-left:3px solid transparent;transition:.12s}
+  .nav-item:hover{background:#1e293b;color:#e2e8f0}
+  .nav-item.active{background:#1e293b;color:#fff;border-left-color:var(--brand)}
+  .nav-item .ico{width:18px;text-align:center;font-size:15px}
+  .nav-badge{margin-left:auto;background:var(--red);color:#fff;font-size:11px;font-weight:700;padding:1px 7px;border-radius:10px}
+  .nav-sec{padding:16px 20px 6px;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:#475569;font-weight:700}
+
+  .main{margin-left:230px;min-height:100vh;display:flex;flex-direction:column}
+  .topbar{background:#fff;border-bottom:1px solid var(--line);padding:0 26px;height:62px;display:flex;align-items:center;gap:16px;position:sticky;top:0;z-index:20}
+  .topbar h2{font-size:18px;font-weight:700}
+  .topbar .spacer{flex:1}
+  .branch-pill{background:var(--brand-light);color:var(--brand-dark);padding:6px 12px;border-radius:20px;font-weight:600;font-size:13px}
+  .bell{position:relative;width:38px;height:38px;border-radius:9px;border:1px solid var(--line);background:#fff;display:grid;place-items:center;font-size:16px}
+  .bell .cnt{position:absolute;top:-5px;right:-5px;background:var(--red);color:#fff;font-size:10px;font-weight:700;padding:1px 5px;border-radius:9px}
+  .who{display:flex;align-items:center;gap:10px}
+  .avatar{width:38px;height:38px;border-radius:50%;background:var(--brand);color:#fff;display:grid;place-items:center;font-weight:700}
+  .who .nm{font-weight:600;font-size:13px} .who .rl{font-size:12px;color:var(--muted);text-transform:capitalize}
+
+  .content{padding:26px;flex:1}
+  .grid{display:grid;gap:16px}
+  .stats{grid-template-columns:repeat(5,1fr)}
+  .stat{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow)}
+  .stat .n{font-size:30px;font-weight:800;line-height:1}
+  .stat .l{color:var(--muted);margin-top:6px;font-size:13px}
+  .stat .ico{float:right;width:40px;height:40px;border-radius:10px;display:grid;place-items:center;font-size:18px}
+  .card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+  .card .hd{padding:16px 18px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px}
+  .card .hd h3{font-size:15px;font-weight:700} .card .hd .spacer{flex:1}
+  .card .bd{padding:18px}
+  .two-col{grid-template-columns:2fr 1fr;align-items:start}
+
+  table{width:100%;border-collapse:collapse}
+  th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);padding:11px 14px;border-bottom:1px solid var(--line);font-weight:700;background:#f8fafc}
+  td{padding:11px 14px;border-bottom:1px solid var(--line);vertical-align:middle}
+  tr:last-child td{border-bottom:none}
+  tr:hover td{background:#f8fafc}
+  .v-name{display:flex;align-items:center;gap:10px}
+  .v-avatar{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:700;color:#fff;font-size:13px;flex:none}
+  .badge{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:20px;font-size:12px;font-weight:600}
+  .b-in{background:var(--green-bg);color:var(--green)}
+  .b-out{background:#e2e8f0;color:var(--muted)}
+  .b-pend{background:var(--amber-bg);color:var(--amber)}
+  .b-rej{background:var(--red-bg);color:var(--red)}
+  .b-vip{background:var(--purple-bg);color:var(--purple)}
+  .b-black{background:#1f2937;color:#fff}
+
+  .toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
+  .toolbar .spacer{flex:1}
+  .search{position:relative}
+  .search input{padding:9px 12px 9px 34px;border:1px solid var(--line);border-radius:9px;width:260px;outline:none}
+  .search input:focus{border-color:var(--brand);box-shadow:0 0 0 3px var(--brand-light)}
+  .search .i{position:absolute;left:11px;top:9px;color:var(--muted)}
+  .sel{padding:9px 12px;border:1px solid var(--line);border-radius:9px;background:#fff;outline:none}
+
+  /* MODAL */
+  .modal-bg{position:fixed;inset:0;background:rgba(15,23,42,.5);display:none;align-items:flex-start;justify-content:center;z-index:100;padding:40px 16px;overflow:auto}
+  .modal-bg.show{display:flex}
+  .modal{background:#fff;border-radius:14px;width:520px;max-width:96vw;box-shadow:0 20px 60px rgba(0,0,0,.3);animation:pop .18s}
+  @keyframes pop{from{transform:translateY(12px);opacity:0}to{transform:none;opacity:1}}
+  .modal .mh{padding:18px 22px;border-bottom:1px solid var(--line);display:flex;align-items:center}
+  .modal .mh h3{font-size:16px;font-weight:700} .modal .mh .x{margin-left:auto;font-size:22px;color:var(--muted);background:none;border:none;line-height:1}
+  .modal .mb{padding:22px;max-height:66vh;overflow:auto}
+  .modal .mf{padding:16px 22px;border-top:1px solid var(--line);display:flex;gap:10px;justify-content:flex-end}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .field{margin-bottom:14px}
+  .field label{display:block;font-weight:600;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.03em;margin-bottom:6px}
+
+  /* toast */
+  #toast{position:fixed;bottom:24px;right:24px;z-index:300;display:flex;flex-direction:column;gap:10px}
+  .toast{background:#0f172a;color:#fff;padding:13px 18px;border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.25);display:flex;align-items:center;gap:10px;animation:slide .25s;max-width:340px}
+  .toast.ok{background:#15803d}.toast.warn{background:#b45309}.toast.err{background:#b91c1c}
+  @keyframes slide{from{transform:translateX(40px);opacity:0}to{transform:none;opacity:1}}
+
+  /* notif dropdown */
+  .notif-panel{position:absolute;top:56px;right:26px;width:340px;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 40px rgba(0,0,0,.15);z-index:50;display:none}
+  .notif-panel.show{display:block}
+  .notif-panel .nh{padding:14px 16px;border-bottom:1px solid var(--line);font-weight:700;display:flex}
+  .notif-item{padding:12px 16px;border-bottom:1px solid var(--line);display:flex;gap:10px}
+  .notif-item:last-child{border-bottom:none}
+  .notif-item .d{width:8px;height:8px;border-radius:50%;background:var(--brand);margin-top:6px;flex:none}
+  .notif-item.read .d{background:var(--line)}
+  .notif-item .tx{font-size:13px}.notif-item .tm{font-size:11px;color:var(--muted);margin-top:2px}
+
+  /* badge print */
+  .vbadge{width:320px;border:2px solid var(--brand);border-radius:14px;overflow:hidden;margin:0 auto;box-shadow:var(--shadow)}
+  .vbadge .top{background:var(--brand);color:#fff;padding:14px 18px;text-align:center}
+  .vbadge .top .co{font-size:12px;opacity:.85;letter-spacing:.05em;text-transform:uppercase}
+  .vbadge .top .vt{font-size:20px;font-weight:800;margin-top:2px}
+  .vbadge .body{padding:20px 18px;text-align:center}
+  .vbadge .big-av{width:74px;height:74px;border-radius:50%;margin:0 auto 10px;display:grid;place-items:center;color:#fff;font-size:26px;font-weight:800}
+  .vbadge .nm{font-size:20px;font-weight:800}
+  .vbadge .cmp{color:var(--muted);margin-bottom:12px}
+  .vbadge .meta{text-align:left;font-size:13px;border-top:1px dashed var(--line);padding-top:12px}
+  .vbadge .meta div{display:flex;justify-content:space-between;padding:3px 0}
+  .vbadge .meta span{color:var(--muted)}
+  .qr{width:110px;height:110px;margin:14px auto 0;background:#fff;display:grid;place-items:center}
+  .empty{text-align:center;color:var(--muted);padding:44px 20px}
+  .empty .ico{font-size:40px;margin-bottom:10px}
+  .chips{display:flex;gap:8px;flex-wrap:wrap}
+  .chip{background:var(--bg);border:1px solid var(--line);padding:5px 12px;border-radius:20px;font-size:13px;display:flex;align-items:center;gap:8px}
+  .chip .rm{color:var(--muted);cursor:pointer;font-weight:700}
+  .kpi-row{display:flex;gap:12px;flex-wrap:wrap}
+  .mini{flex:1;min-width:120px;background:#f8fafc;border:1px solid var(--line);border-radius:10px;padding:14px}
+  .mini .n{font-size:22px;font-weight:800}.mini .l{font-size:12px;color:var(--muted)}
+  .switch-note{background:var(--amber-bg);color:var(--amber);padding:10px 14px;border-radius:9px;font-size:13px;margin-bottom:16px}
+  @media print{.sidebar,.topbar,.no-print{display:none!important}.main{margin:0}.content{padding:0}}
+
+  /* ===== DARK MODE ===== */
+  body.dark{--brand:#3b82f6;--brand-dark:#2563eb;--brand-light:#1e293b;--ink:#e5e7eb;--muted:#94a3b8;--line:#273449;--bg:#0b1120;--card:#111a2e;--shadow:0 2px 8px rgba(0,0,0,.55)}
+  body.dark #login{background:linear-gradient(135deg,#0a1a3a,#132a5c 55%,#1e40af)}
+  body.dark .login-card{background:#111a2e;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+  body.dark .inp,body.dark .sel,body.dark .search input,body.dark .k-inp{background:#0f1830;color:var(--ink)}
+  body.dark .btn.ghost{background:#0f1830;color:var(--ink)}
+  body.dark .btn.ghost:hover{background:#1b2740}
+  body.dark .topbar,body.dark .stat,body.dark .card,body.dark .modal,body.dark .notif-panel,body.dark .bell{background:var(--card)}
+  body.dark .bell{color:var(--ink)}
+  body.dark th{background:#0e1728;color:var(--muted)}
+  body.dark tr:hover td{background:#16223c}
+  body.dark .sidebar{background:#070d19}
+  body.dark .mini{background:#0f1830}
+  body.dark .branch-pill{background:#1e293b;color:#93c5fd}
+  body.dark .b-out{background:#273449;color:#94a3b8}
+  body.dark .demo-chip:hover{background:#1b2740}
+  body.dark .modal .mb,body.dark .card .bd{color:var(--ink)}
+  body.dark .k-nda-box{background:#0f1830;color:#cbd5e1}
+
+  /* KIOSK / SELF CHECK-IN */
+  #kiosk{position:fixed;inset:0;z-index:200;background:linear-gradient(135deg,#1e3a8a,#2563eb 55%,#3b82f6);display:none;flex-direction:column;align-items:center;justify-content:center;padding:32px;overflow:auto}
+  #kiosk.show{display:flex}
+  .k-exit{position:fixed;top:16px;right:16px;background:rgba(255,255,255,.15);color:#fff;border:none;padding:9px 14px;border-radius:9px;font-weight:600;backdrop-filter:blur(4px)}
+  .k-brand{position:fixed;top:18px;left:22px;display:flex;align-items:center;gap:10px}
+  .k-brand .pill{background:#fff;border-radius:10px;padding:6px 12px;display:inline-flex}
+  .k-brand .pill img{height:26px} .k-brand .vf{color:#fff;font-weight:800;font-size:16px}
+  .k-card{background:#fff;border-radius:22px;box-shadow:0 30px 70px rgba(0,0,0,.35);width:640px;max-width:96vw;padding:44px 46px;text-align:center;color:var(--ink);animation:pop .2s}
+  .k-card h1{font-size:32px;margin-bottom:8px}
+  .k-card p.k-sub{color:var(--muted);font-size:17px;margin-bottom:30px}
+  .k-choices{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  .k-choice{border:2px solid var(--line);border-radius:18px;padding:34px 20px;cursor:pointer;transition:.15s;background:#fff}
+  .k-choice:hover{border-color:var(--brand);background:var(--brand-light);transform:translateY(-3px)}
+  .k-choice .em{font-size:46px;display:block;margin-bottom:12px}
+  .k-choice b{font-size:19px;display:block} .k-choice span{color:var(--muted);font-size:14px}
+  .k-field{text-align:left;margin-bottom:18px}
+  .k-field label{display:block;font-weight:700;font-size:14px;margin-bottom:7px;color:#334155}
+  .k-inp{width:100%;padding:16px 16px;border:2px solid var(--line);border-radius:12px;font-size:17px;outline:none}
+  .k-inp:focus{border-color:var(--brand);box-shadow:0 0 0 4px var(--brand-light)}
+  .k-row2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .k-chips{display:flex;flex-wrap:wrap;gap:10px}
+  .k-chip{padding:12px 20px;border:2px solid var(--line);border-radius:30px;font-size:16px;cursor:pointer;transition:.12s}
+  .k-chip.on{background:var(--brand);color:#fff;border-color:var(--brand)}
+  .k-actions{display:flex;gap:14px;margin-top:28px}
+  .k-big{flex:1;padding:18px;border:none;border-radius:14px;font-size:19px;font-weight:700;background:var(--brand);color:#fff;transition:.15s}
+  .k-big:hover{background:var(--brand-dark)}
+  .k-big.ghost{background:#fff;color:var(--ink);border:2px solid var(--line)}
+  .k-big.ghost:hover{background:var(--bg)}
+  .k-success .em{font-size:80px;margin-bottom:8px;display:block}
+  .k-badge-no{font-size:44px;font-weight:900;color:var(--brand);letter-spacing:.02em;margin:10px 0}
+  .k-nda-box{text-align:left;border:2px solid var(--line);border-radius:14px;padding:20px;max-height:230px;overflow:auto;background:#f8fafc;font-size:15px;color:#475569;line-height:1.6}
+  .k-steps{display:flex;justify-content:center;gap:8px;margin-bottom:22px}
+  .k-dot{width:9px;height:9px;border-radius:50%;background:var(--line)} .k-dot.on{background:var(--brand);width:26px;border-radius:6px}
+</style>
+</head>
+<body>
+
+<!-- ================= LOGIN ================= -->
+<div id="login">
+  <div class="login-card">
+    <div class="brandwrap">
+      <img src="https://brndme.in/wp-content/uploads/2025/01/cropped-BRND-ME-1.png" alt="BRND.ME" style="height:34px" onerror="this.style.display='none'">
+    </div>
+    <div class="logo" style="margin-top:14px"><span class="dot">V</span> VisitorFlow</div>
+    <h1>Sign in to your workspace</h1>
+    <p class="sub">Visitor Management System</p>
+    <label class="fld">Email</label>
+    <input class="inp" id="loginEmail" placeholder="you@company.com">
+    <label class="fld">Password / PIN</label>
+    <input class="inp" id="loginPass" type="password" placeholder="••••••" onkeydown="if(event.key==='Enter')doLogin()">
+    <button class="btn full" onclick="doLogin()">Sign in</button>
+  </div>
+</div>
+
+<!-- ================= APP ================= -->
+<div id="app">
+  <div class="sidebar">
+    <div class="logo-box">
+      <span class="logo-pill"><img src="https://brndme.in/wp-content/uploads/2025/01/cropped-BRND-ME-1.png" alt="BRND.ME" onerror="this.parentNode.innerHTML='<b style=color:#0f172a>BRND.ME</b>'"></span>
+      <div class="prod"><span class="dot">V</span> VisitorFlow</div>
+    </div>
+    <div id="nav"></div>
+  </div>
+  <div class="main">
+    <div class="topbar">
+      <h2 id="pageTitle">Dashboard</h2>
+      <div class="spacer"></div>
+      <select class="sel" id="branchSel" onchange="setBranch(this.value)"></select>
+      <button class="bell" id="themeBtn" onclick="toggleTheme()" title="Toggle dark mode">🌙</button>
+      <button class="bell" onclick="toggleNotif(event)">🔔<span class="cnt" id="notifCnt">0</span></button>
+      <div class="who">
+        <div class="avatar" id="userAv">A</div>
+        <div><div class="nm" id="userNm">Admin</div><div class="rl" id="userRl">admin</div></div>
+        <button class="btn ghost sm" onclick="logout()">Logout</button>
+      </div>
+    </div>
+    <div class="notif-panel" id="notifPanel"></div>
+    <div class="content" id="content"></div>
+  </div>
+</div>
+
+<div class="modal-bg" id="modalBg"><div class="modal" id="modal"></div></div>
+
+<!-- ================= KIOSK ================= -->
+<div id="kiosk">
+  <div class="k-brand"><span class="pill"><img src="https://brndme.in/wp-content/uploads/2025/01/cropped-BRND-ME-1.png" alt="BRND.ME" onerror="this.parentNode.innerHTML='<b>BRND.ME</b>'"></span><span class="vf">VisitorFlow</span></div>
+  <button class="k-exit" onclick="exitKiosk()">✕ Exit kiosk</button>
+  <div id="kioskBody"></div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+/* ============================ DATA ============================ */
+const ROLES = {
+  admin:{label:'Administrator', color:'#2563eb'},
+  reception:{label:'Receptionist', color:'#7c3aed'},
+  security:{label:'Security', color:'#0891b2'},
+  employee:{label:'Employee', color:'#059669'},
+  kiosk:{label:'Kiosk (Self check-in)', color:'#0f766e'}
+};
+const NAV = [
+  {id:'dashboard', label:'Dashboard', ico:'📊', roles:['admin','reception','security']},
+  {sec:'Self-service'},
+  {id:'myinvites', label:'Invite a visitor', ico:'✉️', roles:['employee']},
+  {id:'myvisitors', label:'My visitors', ico:'📁', roles:['employee']},
+  {id:'myapprovals', label:'Visitor approvals', ico:'✅', roles:['employee'], badge:'myapprovals'},
+  {id:'mydeliveries', label:'My mailroom', ico:'📦', roles:['employee']},
+  {id:'mygatepass', label:'Request gate pass', ico:'🚚', roles:['employee']},
+  {sec:'Front desk'},
+  {id:'checkin', label:'Check-in / out', ico:'🚪', roles:['admin','reception']},
+  {id:'invites', label:'Pre-registration', ico:'✉️', roles:['admin','reception']},
+  {id:'approvals', label:'Approvals', ico:'✅', roles:['admin','reception'], badge:'approvals'},
+  {id:'badges', label:'Badges', ico:'🪪', roles:['admin','reception']},
+  {id:'nda', label:'NDA / Documents', ico:'📝', roles:['admin','reception']},
+  {id:'deliveries', label:'Mailroom / Deliveries', ico:'📦', roles:['admin','reception','security'], badge:'deliveries'},
+  {sec:'Material movement'},
+  {id:'gatepass', label:'Gate passes', ico:'🚚', roles:['admin','reception','security'], badge:'gatepass'},
+  {sec:'Monitoring'},
+  {id:'onpremise', label:'Live on-premise', ico:'📍', roles:['admin','reception','security']},
+  {id:'watchlist', label:'Watchlist', ico:'⚠️', roles:['admin','security']},
+  {id:'visitors', label:'Visitor log', ico:'📁', roles:['admin','reception','security']},
+  {sec:'Administration'},
+  {id:'users', label:'Users & roles', ico:'👥', roles:['admin']},
+  {id:'settings', label:'Workplace setup', ico:'⚙️', roles:['admin']}
+];
+
+const PALETTE=['#2563eb','#7c3aed','#0891b2','#16a34a','#d97706','#db2777','#ea580c','#0d9488'];
+function avColor(name){let h=0;for(const c of name)h=c.charCodeAt(0)+((h<<5)-h);return PALETTE[Math.abs(h)%PALETTE.length];}
+function initials(name){return name.split(' ').map(w=>w[0]).slice(0,2).join('').toUpperCase();}
+function uid(){return Math.random().toString(36).slice(2,9);}
+function today(){return new Date().toISOString().slice(0,10);}
+function nowTime(){return new Date().toLocaleTimeString('en-US', {hour:'2-digit',minute:'2-digit',hour12:true});}
+
+const seed = {
+  branches:['HQ — Bangalore','Mumbai Office','Delhi Office'],
+  purposes:['Official','Personal','Interview','Sales','Marketing','Delivery','Other'],
+  customFields:['Vehicle number','Laptop serial no.'],
+  welcomeMsg:'Welcome to BRND.ME! Please check in at the front desk.',
+  hosts:[],
+  users:[
+    {id:uid(),name:'Sreejith R',email:'sreejith.r@mensabrands.com',role:'admin',branch:'HQ — Bangalore',pass:'1234'}
+  ],
+  watchlist:[],
+  visitors:[],
+  invites:[],
+  deliveries:[],
+  notifications:[],
+  gatepasses:[],
+  gpSeq:1001,
+  badgeSeq:1001,
+  delSeq:1001,
+  autoBackup:true,
+  lastBackup:null,
+  requireApproval:true,
+  kioskApproval:true
+};
+
+/* persistence — shared backend datastore (source of truth) with localStorage offline cache */
+let DB, DB_VERSION=0, _saveTimer=null, _dirty=false, _offline=false;
+function backfill(){ Object.keys(seed).forEach(k=>{ if(DB[k]===undefined) DB[k]=JSON.parse(JSON.stringify(seed[k])); }); }
+async function load(){
+  try{
+    const r=await fetch('/api/db',{cache:'no-store'});
+    if(r.ok){
+      const j=await r.json();
+      if(j&&j.data){ DB=j.data; DB_VERSION=j.version||0; backfill(); localStorage.setItem('vms_db',JSON.stringify(DB)); _offline=false; return; }
+      // backend reachable but not initialised yet → seed the shared store
+      DB=JSON.parse(JSON.stringify(seed)); DB_VERSION=j.version||0; backfill(); _offline=false; await pushDB(); return;
+    }
+  }catch(e){ _offline=true; }
+  // backend unreachable → fall back to local cache (offline mode)
+  _offline=true;
+  try{DB=JSON.parse(localStorage.getItem('vms_db'))||null;}catch(e){DB=null;}
+  if(!DB)DB=JSON.parse(JSON.stringify(seed));
+  backfill();
+}
+async function pushDB(){
+  try{
+    const r=await fetch('/api/db',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({data:DB})});
+    if(r.ok){ const j=await r.json(); DB_VERSION=j.version||DB_VERSION; _offline=false; }
+    else { _offline=true; }
+  }catch(e){ _offline=true; }
+}
+function save(){
+  localStorage.setItem('vms_db',JSON.stringify(DB)); // offline cache
+  _dirty=true; clearTimeout(_saveTimer);
+  _saveTimer=setTimeout(async()=>{ _dirty=false; await pushDB(); }, 500);
+}
+function isModalOpen(){ const m=document.getElementById('modalBg'); return !!(m&&m.classList.contains('show')); }
+async function pollDB(){
+  if((!SESSION&&!KIOSK_AUTOSTART)||_dirty) return;
+  try{
+    const r=await fetch('/api/db',{cache:'no-store'}); if(!r.ok)return;
+    const j=await r.json();
+    if(j&&j.data&&(j.version||0)>DB_VERSION){
+      DB=j.data; DB_VERSION=j.version; backfill(); localStorage.setItem('vms_db',JSON.stringify(DB));
+      if(SESSION){ // console user: refresh the current view unless it would disrupt input
+        renderDemoChips();
+        const ae=document.activeElement; const typing=ae&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName);
+        const kioskOpen=document.getElementById('kiosk').classList.contains('show');
+        if(!isModalOpen()&&!typing&&!kioskOpen) render();
+      }
+      // kiosk-autostart mode: DB is refreshed silently so invite codes / welcome message stay current; the kiosk screen is left undisturbed
+    }
+  }catch(e){}
+}
+setInterval(pollDB, 8000);
+function resetDB(){ DB=JSON.parse(JSON.stringify(seed)); save(); toast('Data reset','ok'); render(); }
+
+let SESSION=null, CURRENT='dashboard', BRANCH=null, KIOSK_AUTOSTART=false;
+
+/* ============================ AUTH ============================ */
+function renderDemoChips(){
+  const box=document.getElementById('demoChips');
+  if(!box)return;
+  box.innerHTML=DB.users.map(u=>`
+    <div class="demo-chip" onclick="quickLogin('${u.email}')">
+      <div><b>${u.name}</b><br><span>${ROLES[u.role].label}</span></div>
+      <span>${u.email}</span>
+    </div>`).join('');
+}
+function quickLogin(email){ const u=DB.users.find(x=>x.email.toLowerCase()===email.toLowerCase());
+  document.getElementById('loginEmail').value=email; document.getElementById('loginPass').value=u?u.pass:'1234'; doLogin(); }
+function doLogin(){
+  const email=document.getElementById('loginEmail').value.trim().toLowerCase();
+  const pass=document.getElementById('loginPass').value;
+  const u=DB.users.find(x=>x.email.toLowerCase()===email && x.pass===pass);
+  if(!u){toast('Invalid credentials. Try a demo account.','err');return;}
+  SESSION=u; BRANCH=u.branch;
+  document.getElementById('login').style.display='none';
+  if(u.role==='kiosk'){ document.getElementById('app').style.display='none'; launchKiosk(); return; }
+  CURRENT=(u.role==='employee')?'myinvites':'dashboard';
+  document.getElementById('app').style.display='block';
+  buildNav(); render();
+  toast('Welcome back, '+u.name.split(' ')[0]+'!','ok');
+}
+function logout(){
+  if(SESSION && DB.autoBackup && SESSION.role==='admin'){
+    if(confirm('Data-security reminder: download a backup before signing out?')){ backupDB(); }
+  }
+  SESSION=null; document.getElementById('app').style.display='none'; document.getElementById('login').style.display='flex';
+}
+function can(page){ const item=NAV.find(n=>n.id===page); return item && item.roles.includes(SESSION.role); }
+
+/* ============================ NAV ============================ */
+function buildNav(){
+  const nav=document.getElementById('nav');
+  let html='', pendingSec=null;
+  NAV.forEach(n=>{
+    if(n.sec){ pendingSec=n.sec; return; }
+    if(!n.roles.includes(SESSION.role)) return;
+    if(pendingSec){ html+=`<div class="nav-sec">${pendingSec}</div>`; pendingSec=null; }
+    html+=`<div class="nav-item" data-id="${n.id}" onclick="go('${n.id}')">
+      <span class="ico">${n.ico}</span> ${n.label}
+      ${n.badge?`<span class="nav-badge" id="navb-${n.id}" style="display:none"></span>`:''}
+    </div>`;
+  });
+  nav.innerHTML=html;
+  document.getElementById('userNm').textContent=SESSION.name;
+  document.getElementById('userRl').textContent=ROLES[SESSION.role].label;
+  document.getElementById('userAv').textContent=initials(SESSION.name);
+  document.getElementById('userAv').style.background=ROLES[SESSION.role].color;
+  const bs=document.getElementById('branchSel');
+  bs.innerHTML=DB.branches.map(b=>`<option${b===BRANCH?' selected':''}>${b}</option>`).join('');
+}
+function go(id){ if(!can(id))return; CURRENT=id; render(); }
+function setBranch(b){ BRANCH=b; render(); }
+
+/* ---- Dark mode ---- */
+function applyTheme(t){ document.body.classList.toggle('dark', t==='dark'); const b=document.getElementById('themeBtn'); if(b)b.textContent=t==='dark'?'☀️':'🌙'; }
+function toggleTheme(){ const dark=!document.body.classList.contains('dark'); const t=dark?'dark':'light'; localStorage.setItem('vms_theme',t); applyTheme(t); toast(dark?'Dark mode on':'Light mode on','ok'); }
+
+/* helper: visitors in current branch */
+function vis(){ return DB.visitors.filter(v=>v.branch===BRANCH); }
+function invs(){ return DB.invites.filter(i=>i.branch===BRANCH); }
+function dels(){ return DB.deliveries.filter(d=>d.branch===BRANCH); }
+function gps(){ return DB.gatepasses.filter(g=>g.branch===BRANCH); }
+
+/* ============================ RENDER ============================ */
+function render(){
+  if(!SESSION)return;
+  document.querySelectorAll('.nav-item').forEach(el=>el.classList.toggle('active',el.dataset.id===CURRENT));
+  const titles={dashboard:'Dashboard',myinvites:'Invite a Visitor',myvisitors:'My Visitors',myapprovals:'Visitor Approvals',mydeliveries:'My Mailroom / Deliveries',mygatepass:'Request Gate Pass',checkin:'Check-in / Check-out',invites:'Pre-registration & Invites',approvals:'Host Approvals',badges:'Visitor Badges',nda:'NDA & Documents',deliveries:'Mailroom / Deliveries',gatepass:'Gate Passes',onpremise:'Live On-Premise',watchlist:'Watchlist',visitors:'Visitor Log',users:'Users & Roles',settings:'Workplace Setup'};
+  document.getElementById('pageTitle').textContent=titles[CURRENT]||'Dashboard';
+  document.getElementById('branchSel').value=BRANCH;
+  const c=document.getElementById('content');
+  ({dashboard:viewDashboard,myinvites:viewMyInvites,myvisitors:viewMyVisitors,myapprovals:viewMyApprovals,mydeliveries:viewMyDeliveries,mygatepass:viewMyGatePass,checkin:viewCheckin,invites:viewInvites,approvals:viewApprovals,badges:viewBadges,nda:viewNDA,deliveries:viewDeliveries,gatepass:viewGatePass,onpremise:viewOnPremise,watchlist:viewWatchlist,visitors:viewVisitors,users:viewUsers,settings:viewSettings}[CURRENT]||viewDashboard)(c);
+  updateBadges();
+}
+function updateBadges(){
+  const pend=vis().filter(v=>v.status==='pending').length;
+  const nb=document.getElementById('navb-approvals');
+  if(nb){ nb.style.display=pend?'inline-block':'none'; nb.textContent=pend; }
+  const dwait=dels().filter(d=>d.status==='awaiting').length;
+  const db=document.getElementById('navb-deliveries');
+  if(db){ db.style.display=dwait?'inline-block':'none'; db.textContent=dwait; }
+  const gpPend=gps().filter(g=>g.status==='pending').length;
+  const gb=document.getElementById('navb-gatepass');
+  if(gb){ gb.style.display=gpPend?'inline-block':'none'; gb.textContent=gpPend; }
+  const myPend=(SESSION.role==='employee')?myPendingVisitors().length:0;
+  const mb=document.getElementById('navb-myapprovals');
+  if(mb){ mb.style.display=myPend?'inline-block':'none'; mb.textContent=myPend; }
+  const unread=myNotifications().filter(n=>!n.read).length;
+  const cnt=document.getElementById('notifCnt'); cnt.textContent=unread; cnt.style.display=unread?'block':'none';
+}
+
+/* ---- status badge helper ---- */
+function stBadge(s){
+  const m={'checked-in':['b-in','On premise'],'checked-out':['b-out','Checked out'],'pending':['b-pend','Pending'],'rejected':['b-rej','Rejected'],'approved':['b-in','Approved']};
+  const [cls,lbl]=m[s]||['b-out',s]; return `<span class="badge ${cls}">${lbl}</span>`;
+}
+function vAv(name){return `<span class="v-avatar" style="background:${avColor(name)}">${initials(name)}</span>`;}
+function watchHit(name){return DB.watchlist.find(w=>w.name.toLowerCase()===name.toLowerCase());}
+
+/* ============================ DASHBOARD ============================ */
+function viewDashboard(c){
+  const v=vis();
+  const inN=v.filter(x=>x.status==='checked-in').length;
+  const outN=v.filter(x=>x.status==='checked-out').length;
+  const pend=v.filter(x=>x.status==='pending').length;
+  const exp=invs().filter(i=>i.status==='expected').length;
+  const totalToday=v.filter(x=>x.date===today()).length;
+  const recent=[...v].filter(x=>x.checkIn).sort((a,b)=>(b.checkIn||'').localeCompare(a.checkIn||'')).slice(0,6);
+  const secNote = SESSION.role==='security'?`<div class="switch-note">🛡️ Security view — you can monitor on-premise visitors and watchlist, but cannot register or approve visitors.</div>`:'';
+  c.innerHTML=`
+  ${secNote}
+  <div class="grid stats">
+    ${statCard(totalToday,'Total today','📋','#eff6ff','#2563eb')}
+    ${statCard(inN,'On premise','🟢','#dcfce7','#16a34a')}
+    ${statCard(outN,'Checked out','⬅️','#f1f5f9','#64748b')}
+    ${statCard(exp,'Expected','⏳','#fef3c7','#d97706')}
+    ${statCard(pend,'Pending approval','🔔','#fee2e2','#dc2626')}
+  </div>
+  <div class="grid two-col" style="margin-top:16px">
+    <div class="card">
+      <div class="hd"><h3>Recent activity</h3><div class="spacer"></div>
+        ${can('checkin')?`<button class="btn sm" onclick="go('checkin')">+ New check-in</button>`:''}</div>
+      <div style="overflow:auto">
+        ${recent.length?`<table><thead><tr><th>Visitor</th><th>Host</th><th>Purpose</th><th>In</th><th>Status</th></tr></thead><tbody>
+        ${recent.map(x=>`<tr><td><div class="v-name">${vAv(x.name)}<div><b>${x.name}</b><br><span style="color:var(--muted);font-size:12px">${x.company}</span></div></div></td>
+        <td>${x.host}</td><td>${x.purpose}</td><td>${x.checkIn||'—'}</td><td>${stBadge(x.status)}</td></tr>`).join('')}
+        </tbody></table>`:emptyState('No activity yet today')}
+      </div>
+    </div>
+    <div class="card">
+      <div class="hd"><h3>Today at a glance</h3></div>
+      <div class="bd">
+        <div class="kpi-row">
+          <div class="mini"><div class="n">${new Set(v.map(x=>x.host)).size}</div><div class="l">Hosts visited</div></div>
+          <div class="mini"><div class="n">${v.filter(x=>x.invited).length}</div><div class="l">Pre-registered</div></div>
+          <div class="mini"><div class="n">${dels().filter(d=>d.status==='awaiting').length}</div><div class="l">Parcels waiting</div></div>
+        </div>
+        <h4 style="margin:18px 0 8px;font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em">Visitors by purpose</h4>
+        ${purposeBars(v)}
+      </div>
+    </div>
+  </div>`;
+}
+function statCard(n,l,ico,bg,fg){return `<div class="stat"><div class="ico" style="background:${bg};color:${fg}">${ico}</div><div class="n">${n}</div><div class="l">${l}</div></div>`;}
+function purposeBars(v){
+  const counts={}; v.forEach(x=>counts[x.purpose]=(counts[x.purpose]||0)+1);
+  const max=Math.max(1,...Object.values(counts));
+  const keys=Object.keys(counts);
+  if(!keys.length)return `<div style="color:var(--muted)">No data</div>`;
+  return keys.map(k=>`<div style="margin-bottom:9px"><div style="display:flex;justify-content:space-between;font-size:13px"><span>${k}</span><b>${counts[k]}</b></div>
+  <div style="height:8px;background:var(--bg);border-radius:5px;margin-top:3px"><div style="height:100%;width:${counts[k]/max*100}%;background:var(--brand);border-radius:5px"></div></div></div>`).join('');
+}
+
+/* ============================ CHECK-IN / OUT ============================ */
+function viewCheckin(c){
+  const v=vis().filter(x=>x.status==='checked-in');
+  c.innerHTML=`
+  <div class="toolbar">
+    <button class="btn" onclick="checkinModal()">＋ Register walk-in visitor</button>
+    <button class="btn ghost" onclick="go('invites')">Check in a pre-registered guest</button>
+    <button class="btn ghost" onclick="launchKiosk()">🖥 Launch self check-in kiosk</button>
+    <div class="spacer"></div>
+    <div class="search"><span class="i">🔎</span><input id="ciSearch" placeholder="Search on-premise..." oninput="render()"></div>
+  </div>
+  <div class="card"><div class="hd"><h3>Currently on premise (${v.length})</h3></div>
+  <div style="overflow:auto">
+  ${v.length?`<table><thead><tr><th>Visitor</th><th>Host</th><th>Purpose</th><th>Badge</th><th>Checked in</th><th>NDA</th><th></th></tr></thead><tbody>
+  ${v.map(x=>`<tr><td><div class="v-name">${vAv(x.name)}<div><b>${x.name}</b><br><span style="color:var(--muted);font-size:12px">${x.company} · ${x.phone}</span></div></div></td>
+  <td>${x.host}</td><td>${x.purpose}</td><td><b>${x.badge}</b></td><td>${x.checkIn}</td>
+  <td>${x.nda?'<span class="badge b-in">Signed</span>':'<span class="badge b-pend">Pending</span>'}</td>
+  <td style="text-align:right;white-space:nowrap">
+    <button class="btn ghost sm" onclick="showBadge('${x.id}')">🪪 Badge</button>
+    <button class="btn danger sm" onclick="checkout('${x.id}')">Check out</button></td></tr>`).join('')}
+  </tbody></table>`:emptyState('No visitors currently on premise')}
+  </div></div>`;
+}
+function checkinModal(inv){
+  const hostOpts=hostOptions();
+  const purpOpts=DB.purposes.map(p=>`<option${inv&&inv.purpose===p?' selected':''}>${p}</option>`).join('');
+  const cf=DB.customFields.map(f=>`<div class="field"><label>${f}</label><input class="inp" data-cf="${f}"></div>`).join('');
+  openModal('Register visitor check-in',`
+    <div class="row2">
+      <div class="field"><label>Full name *</label><input class="inp" id="ci_name" value="${inv?inv.name:''}"></div>
+      <div class="field"><label>Phone</label><input class="inp" id="ci_phone" value="${inv?inv.phone:''}"></div>
+    </div>
+    <div class="row2">
+      <div class="field"><label>Company</label>${companyInput('ci_company','')}</div>
+      <div class="field"><label>Email</label><input class="inp" id="ci_email" value="${inv?inv.email:''}"></div>
+    </div>
+    <div class="row2">
+      <div class="field"><label>Host to meet *</label>${hostInput('ci_host', inv?inv.host:'')}</div>
+      <div class="field"><label>Purpose of visit</label><select class="inp" id="ci_purpose" onchange="purposeToggle('ci')">${purpOpts}</select></div>
+    </div>
+    <div class="field" id="ci_purpose_other_wrap" style="display:none"><label>Please specify purpose</label><input class="inp" id="ci_purpose_other" placeholder="Type the purpose of visit"></div>
+    ${cf}
+    <div class="field"><label style="text-transform:none;display:flex;gap:8px;align-items:center"><input type="checkbox" id="ci_nda" style="width:auto"> Visitor has signed the NDA / e-agreement</label></div>
+    ${inv?`<div style="background:var(--brand-light);padding:10px 12px;border-radius:9px;font-size:13px;color:var(--brand-dark)">✅ Pre-registered guest — already approved by their host. Check-in issues a badge immediately; no further approval needed.</div>`:`<div class="field"><label style="text-transform:none;display:flex;gap:8px;align-items:center"><input type="checkbox" id="ci_approval" style="width:auto" ${DB.requireApproval?'checked':''}> Requires host approval before entry (walk-in visitor)</label></div>`}
+  `,`<button class="btn ghost" onclick="closeModal()">Cancel</button><button class="btn" onclick="doCheckin(${inv?`'${inv.id}'`:'null'})">Check in visitor</button>`);
+  if(inv){document.querySelector('#ci_host').value=inv.host;}
+  purposeToggle('ci');
+}
+function doCheckin(inviteId){
+  const name=val('ci_name'); if(!name){toast('Name is required','err');return;}
+  const hit=watchHit(name);
+  if(hit&&hit.type==='blacklist'){ if(!confirm('⚠️ WATCHLIST ALERT: "'+name+'" is blacklisted ('+hit.reason+'). Continue anyway?')) return; }
+  const cb=document.getElementById('ci_approval');
+  const needsApproval=!inviteId && !!(cb&&cb.checked);
+  const badge='V-'+(DB.badgeSeq++);
+  const rec={id:uid(),name,phone:val('ci_phone'),company:val('ci_company')||'—',email:val('ci_email'),
+    host:val('ci_host'),purpose:purposeVal('ci'),branch:BRANCH,
+    status:needsApproval?'pending':'checked-in',checkIn:needsApproval?null:nowTime(),checkOut:null,
+    date:today(),badge:needsApproval?null:badge,nda:document.getElementById('ci_nda').checked,invited:!!inviteId};
+  DB.visitors.unshift(rec);
+  if(inviteId){const i=DB.invites.find(x=>x.id===inviteId); if(i)i.status='arrived';}
+  if(needsApproval){ notify(`Approval requested: ${name} to meet ${rec.host}`,rec.host); toast('Visitor sent for host approval','warn');
+    emailHost(rec.host,'Visitor awaiting your approval','Visitor awaiting your approval','A guest has arrived to meet you','A visitor has checked in at the front desk and needs your approval before they can enter.',[{label:'Visitor',value:name},{label:'Company',value:rec.company},{label:'Purpose',value:rec.purpose},{label:'Date',value:rec.date}],{text:'⏳ Approve from your Visitor approvals page — or simply reply APPROVE or REJECT to this email.',tone:'amber'},{approvalId:rec.id}); }
+  else { notify(`${name} checked in — host ${rec.host} notified`,rec.host); toast('Checked in · badge '+badge+' issued','ok'); if(hit&&hit.type==='vip')toast('⭐ VIP guest — '+hit.reason,'warn');
+    emailHost(rec.host,'Your visitor has checked in','Your visitor has checked in','Guest arrival notification','Your guest has checked in at reception and is on the way to you.',[{label:'Visitor',value:name},{label:'Company',value:rec.company},{label:'Purpose',value:rec.purpose},{label:'Badge',value:badge},{label:'Time',value:rec.checkIn}],{text:'🟢 Your visitor is now on premise.',tone:'green'}); }
+  save(); closeModal(); render();
+}
+function checkout(id){ const v=DB.visitors.find(x=>x.id===id); v.status='checked-out'; v.checkOut=nowTime(); notify(`${v.name} checked out at ${v.checkOut}`,v.host); save(); toast(v.name+' checked out','ok'); render();
+  emailHost(v.host,'Your visitor has checked out','Your visitor has checked out','Guest departure notification',`${v.name} has checked out and left the premises.`,[{label:'Visitor',value:v.name},{label:'Company',value:v.company},{label:'Purpose',value:v.purpose},{label:'Checked in',value:v.checkIn||'—'},{label:'Checked out',value:v.checkOut}],{text:'⬅️ This visitor has left.',tone:'blue'}); }
+
+/* ============================ INVITES ============================ */
+function viewInvites(c){
+  const list=invs();
+  c.innerHTML=`
+  <div class="toolbar">
+    <button class="btn" onclick="inviteModal()">＋ New invitation</button>
+    <button class="btn ghost" onclick="bulkModal()">⬆ Bulk invite (paste list)</button>
+    <div class="spacer"></div>
+    <span style="color:var(--muted)">${list.filter(i=>i.status==='expected').length} expected today</span>
+  </div>
+  <div class="card"><div class="hd"><h3>Pre-registered visitors</h3></div><div style="overflow:auto">
+  ${list.length?`<table><thead><tr><th>Guest</th><th>Host</th><th>Purpose</th><th>Date</th><th>Invite code</th><th>Status</th><th></th></tr></thead><tbody>
+  ${list.map(i=>`<tr><td><div class="v-name">${vAv(i.name)}<div><b>${i.name}</b><br><span style="color:var(--muted);font-size:12px">${i.email}</span></div></div></td>
+  <td>${i.host}</td><td>${i.purpose}</td><td>${i.date}</td><td><code>${i.code}</code></td>
+  <td>${i.status==='arrived'?'<span class="badge b-in">Arrived</span>':'<span class="badge b-pend">Expected</span>'}</td>
+  <td style="text-align:right;white-space:nowrap">
+    <button class="btn ghost sm" onclick="showInviteQR('${i.id}')">QR</button>
+    ${i.status!=='arrived'?`<button class="btn ok sm" onclick="checkinFromInvite('${i.id}')">Check in</button>`:''}
+  </td></tr>`).join('')}
+  </tbody></table>`:emptyState('No pre-registered visitors')}
+  </div></div>`;
+}
+function inviteModal(){
+  openModal('Send visitor invitation',`
+    <div class="row2">
+      <div class="field"><label>Guest name *</label><input class="inp" id="iv_name"></div>
+      <div class="field"><label>Email</label><input class="inp" id="iv_email"></div>
+    </div>
+    <div class="row2">
+      <div class="field"><label>Phone</label><input class="inp" id="iv_phone"></div>
+      <div class="field"><label>Visit date</label><input class="inp" type="date" id="iv_date" value="${today()}"></div>
+    </div>
+    <div class="row2">
+      <div class="field"><label>Host *</label>${hostInput('iv_host','')}</div>
+      <div class="field"><label>Purpose</label><select class="inp" id="iv_purpose" onchange="purposeToggle('iv')">${DB.purposes.map(p=>`<option>${p}</option>`).join('')}</select></div>
+    </div>
+    <div class="field" id="iv_purpose_other_wrap" style="display:none"><label>Please specify purpose</label><input class="inp" id="iv_purpose_other" placeholder="Type the purpose"></div>
+    <div style="background:var(--brand-light);padding:12px;border-radius:9px;font-size:13px;color:var(--brand-dark)">📧 The guest receives an email with a QR invite code for contactless self check-in.</div>
+  `,`<button class="btn ghost" onclick="closeModal()">Cancel</button><button class="btn" onclick="saveInvite()">Send invitation</button>`);
+}
+function saveInvite(){
+  const name=val('iv_name'); if(!name){toast('Guest name required','err');return;}
+  const rec={id:uid(),name,email:val('iv_email'),phone:val('iv_phone'),host:val('iv_host'),purpose:purposeVal('iv'),branch:BRANCH,date:val('iv_date'),code:'INV-'+uid().toUpperCase().slice(0,6),status:'expected'};
+  DB.invites.unshift(rec); emailInvite(rec);
+  save(); closeModal(); toast('Invitation sent to '+name+(rec.email?' · email sent':''),'ok'); render();
+}
+function bulkModal(){
+  openModal('Bulk invite visitors',`
+    <p style="color:var(--muted);margin-bottom:12px">Paste one visitor per line as <b>Name, Email, Host</b> (like a spreadsheet copy-paste).</p>
+    <textarea class="inp" id="bulk_data" rows="7" placeholder="John Doe, john@x.com, Priya Nair
+Jane Smith, jane@y.com, Arjun Mehta"></textarea>
+  `,`<button class="btn ghost" onclick="closeModal()">Cancel</button><button class="btn" onclick="saveBulk()">Import & send invites</button>`);
+}
+function saveBulk(){
+  const lines=val('bulk_data').split('\n').map(l=>l.trim()).filter(Boolean);
+  let n=0;
+  lines.forEach(l=>{const [name,email,host]=l.split(',').map(s=>(s||'').trim()); if(!name)return;
+    const rec={id:uid(),name,email:email||'',phone:'',host:host||(hostUsers()[0]||{}).name||'',purpose:'Official',branch:BRANCH,date:today(),code:'INV-'+uid().toUpperCase().slice(0,6),status:'expected'};
+    DB.invites.unshift(rec); emailInvite(rec); n++;});
+  save(); closeModal(); toast(n+' invitations created','ok'); render();
+}
+function checkinFromInvite(id){ const i=DB.invites.find(x=>x.id===id); checkinModal(i); }
+function showInviteQR(id){ const i=DB.invites.find(x=>x.id===id);
+  openModal('QR invitation — '+i.name,`<div style="text-align:center">${qrSVG(i.code)}<p style="margin-top:12px"><b>${i.code}</b></p><p style="color:var(--muted)">Show at reception for contactless check-in</p></div>`,`<button class="btn" onclick="closeModal()">Done</button>`);
+}
+
+/* ============================ EMPLOYEE SELF-SERVICE ============================ */
+function myInvites(){ return DB.invites.filter(i=>i.branch===BRANCH&&i.host===SESSION.name); }
+function myDeliveries(){ return DB.deliveries.filter(d=>d.branch===BRANCH&&d.recipient===SESSION.name&&d.status==='awaiting'); }
+function viewMyInvites(c){
+  const list=myInvites().sort((a,b)=>b.date.localeCompare(a.date));
+  const expected=list.filter(i=>i.status==='expected').length;
+  const arrived=list.filter(i=>i.status==='arrived').length;
+  const pkgs=myDeliveries();
+  c.innerHTML=`
+  ${pkgs.length?`<div class="switch-note">📦 You have ${pkgs.length} delivery(ies) waiting at the front desk: ${pkgs.map(p=>`${p.type} from ${p.courier} (${p.ref})`).join(', ')}.</div>`:''}
+  <div class="switch-note">✉️ Invite anyone visiting you. They'll get a QR code for contactless self check-in at the front-desk kiosk.</div>
+  <div class="grid stats" style="grid-template-columns:repeat(3,1fr);margin-bottom:16px">
+    ${statCard(list.length,'Total invites','✉️','#eff6ff','#2563eb')}
+    ${statCard(expected,'Expected','⏳','#fef3c7','#d97706')}
+    ${statCard(arrived,'Arrived','✅','#dcfce7','#16a34a')}
+  </div>
+  <div class="toolbar"><button class="btn" onclick="myInviteModal()">＋ Invite a visitor</button><div class="spacer"></div></div>
+  <div class="card"><div class="hd"><h3>Your invitations</h3></div><div style="overflow:auto">
+  ${list.length?`<table><thead><tr><th>Guest</th><th>Purpose</th><th>Date</th><th>Invite code</th><th>Status</th><th></th></tr></thead><tbody>
+  ${list.map(i=>`<tr><td><div class="v-name">${vAv(i.name)}<div><b>${i.name}</b><br><span style="color:var(--muted);font-size:12px">${i.email||i.phone||'—'}</span></div></div></td>
+  <td>${i.purpose}</td><td>${i.date}</td><td><code>${i.code}</code></td>
+  <td>${i.status==='arrived'?'<span class="badge b-in">Arrived</span>':'<span class="badge b-pend">Expected</span>'}</td>
+  <td style="text-align:right"><button class="btn ghost sm" onclick="showInviteQR('${i.id}')">QR</button></td></tr>`).join('')}
+  </tbody></table>`:emptyState('No invitations yet','Invite someone to visit you')}
+  </div></div>`;
+}
+function myInviteModal(){
+  openModal('Invite a visitor to meet you',`
+    <div class="row2">
+      <div class="field"><label>Guest name *</label><input class="inp" id="mi_name"></div>
+      <div class="field"><label>Email</label><input class="inp" id="mi_email"></div>
+    </div>
+    <div class="row2">
+      <div class="field"><label>Phone</label><input class="inp" id="mi_phone"></div>
+      <div class="field"><label>Visit date</label><input class="inp" type="date" id="mi_date" value="${today()}"></div>
+    </div>
+    <div class="field"><label>Purpose</label><select class="inp" id="mi_purpose" onchange="purposeToggle('mi')">${DB.purposes.map(p=>`<option>${p}</option>`).join('')}</select></div>
+    <div class="field" id="mi_purpose_other_wrap" style="display:none"><label>Please specify purpose</label><input class="inp" id="mi_purpose_other" placeholder="Type the purpose"></div>
+    <div style="background:var(--brand-light);padding:12px;border-radius:9px;font-size:13px;color:var(--brand-dark)">📧 Your guest gets a QR invite code for contactless self check-in at the kiosk when they arrive.</div>
+  `,`<button class="btn ghost" onclick="closeModal()">Cancel</button><button class="btn" onclick="saveMyInvite()">Send invitation</button>`);
+}
+function saveMyInvite(){
+  const name=val('mi_name'); if(!name){toast('Guest name required','err');return;}
+  const rec={id:uid(),name,email:val('mi_email'),phone:val('mi_phone'),host:SESSION.name,purpose:purposeVal('mi'),branch:BRANCH,date:val('mi_date'),code:'INV-'+uid().toUpperCase().slice(0,6),status:'expected'};
+  DB.invites.unshift(rec); emailInvite(rec);
+  save(); closeModal(); toast('Invitation sent to '+name+(rec.email?' · email sent':''),'ok'); render();
+}
+
+/* ---- employee: see everyone visiting me & their check-in status ---- */
+function myVisitors(){ return DB.visitors.filter(v=>v.branch===BRANCH && v.host===SESSION.name); }
+function viewMyVisitors(c){
+  const list=myVisitors().slice().sort((a,b)=>(b.date+(b.checkIn||'')).localeCompare(a.date+(a.checkIn||'')));
+  const onPrem=list.filter(v=>v.status==='checked-in').length;
+  const pend=list.filter(v=>v.status==='pending').length;
+  const out=list.filter(v=>v.status==='checked-out').length;
+  const todayN=list.filter(v=>v.date===today()).length;
+  c.innerHTML=`
+  <div class="switch-note">📁 Everyone visiting you — live check-in status with arrival and departure times. You're notified the moment a guest of yours checks in.</div>
+  <div class="grid stats" style="grid-template-columns:repeat(4,1fr);margin-bottom:16px">
+    ${statCard(onPrem,'On premise now','🟢','#dcfce7','#16a34a')}
+    ${statCard(pend,'Awaiting your approval','⏳','#fef3c7','#d97706')}
+    ${statCard(out,'Checked out','⬅️','#f1f5f9','#64748b')}
+    ${statCard(todayN,'Total today','📋','#eff6ff','#2563eb')}
+  </div>
+  <div class="card"><div class="hd"><h3>Your visitors (${list.length})</h3></div><div style="overflow:auto">
+  ${list.length?`<table><thead><tr><th>Visitor</th><th>Company</th><th>Purpose</th><th>Date</th><th>Check-in</th><th>Check-out</th><th>Badge</th><th>Status</th></tr></thead><tbody>
+  ${list.map(x=>`<tr><td><div class="v-name">${vAv(x.name)}<div><b>${x.name}</b><br><span style="color:var(--muted);font-size:12px">${x.phone||x.email||'—'}</span></div></div></td>
+  <td>${x.company}</td><td>${x.purpose}</td><td>${x.date}</td><td>${x.checkIn||'—'}</td><td>${x.checkOut||'—'}</td><td>${x.badge?`<b>${x.badge}</b>`:'—'}</td><td>${stBadge(x.status)}</td></tr>`).join('')}
+  </tbody></table>`:emptyState('No visitors yet','Visitors who come to meet you will appear here')}
+  </div></div>`;
+}
+
+/* ---- employee: approve visitors coming to meet me ---- */
+function myPendingVisitors(){ return DB.visitors.filter(v=>v.branch===BRANCH && v.status==='pending' && v.host===SESSION.name); }
+function viewMyApprovals(c){
+  const p=myPendingVisitors();
+  const onPrem=DB.visitors.filter(v=>v.branch===BRANCH&&v.host===SESSION.name&&v.status==='checked-in').length;
+  c.innerHTML=`
+  <div class="switch-note">✅ When a visitor arrives to meet you and host approval is required, they wait here until you decide. Approve to let them in (a badge is issued automatically), or reject to deny entry. You're notified the moment someone needs your go-ahead.</div>
+  <div class="grid stats" style="grid-template-columns:repeat(2,1fr);margin-bottom:16px">
+    ${statCard(p.length,'Awaiting your approval','⏳','#fef3c7','#d97706')}
+    ${statCard(onPrem,'Your visitors on premise','🟢','#dcfce7','#16a34a')}
+  </div>
+  <div class="card"><div class="hd"><h3>Visitors awaiting your approval (${p.length})</h3></div><div style="overflow:auto">
+  ${p.length?`<table><thead><tr><th>Visitor</th><th>Company</th><th>Purpose</th><th>Requested</th><th style="text-align:right">Decision</th></tr></thead><tbody>
+  ${p.map(x=>`<tr><td><div class="v-name">${vAv(x.name)}<div><b>${x.name}</b><br><span style="color:var(--muted);font-size:12px">${x.phone||x.email||'—'}</span></div></div></td>
+  <td>${x.company}</td><td>${x.purpose}</td><td>${x.date}</td>
+  <td style="text-align:right;white-space:nowrap">
+    <button class="btn ok sm" onclick="approve('${x.id}')">✓ Approve</button>
+    <button class="btn danger sm" onclick="reject('${x.id}')">✕ Reject</button></td></tr>`).join('')}
+  </tbody></table>`:emptyState('🎉 Nothing awaiting your approval','You\'ll be notified when a visitor needs your sign-off')}
+  </div></div>`;
+}
+
+/* ---- employee: mailroom items addressed to me ---- */
+function myAllDeliveries(){ return DB.deliveries.filter(d=>d.branch===BRANCH && d.recipient===SESSION.name); }
+function viewMyDeliveries(c){
+  const list=myAllDeliveries().slice().sort((a,b)=>(b.date+b.received).localeCompare(a.date+a.received));
+  const awaiting=list.filter(d=>d.status==='awaiting').length;
+  const collected=list.filter(d=>d.status==='collected').length;
+  c.innerHTML=`
+  <div class="switch-note">📦 Parcels, letters and packages received for you at the front desk. Collect awaiting items from reception — they're notified to hold them for you.</div>
+  <div class="grid stats" style="grid-template-columns:repeat(3,1fr);margin-bottom:16px">
+    ${statCard(list.length,'Total for you','📦','#eff6ff','#2563eb')}
+    ${statCard(awaiting,'Awaiting your pickup','⏳','#fef3c7','#d97706')}
+    ${statCard(collected,'Collected','✅','#dcfce7','#16a34a')}
+  </div>
+  <div class="card"><div class="hd"><h3>Your mailroom items (${list.length})</h3></div><div style="overflow:auto">
+  ${list.length?`<table><thead><tr><th>Ref</th><th>Courier / sender</th><th>Type</th><th>Received</th><th>Logged by</th><th>Status</th></tr></thead><tbody>
+  ${list.map(d=>`<tr><td><b>${d.ref}</b></td><td>${d.courier}</td><td>${d.type}${d.notes?`<br><span style="color:var(--muted);font-size:12px">${d.notes}</span>`:''}</td>
+  <td>${d.received}<br><span style="color:var(--muted);font-size:12px">${d.date}</span></td><td>${d.receivedBy}</td>
+  <td>${d.status==='collected'?`<span class="badge b-in">Collected ${d.collected}</span>`:'<span class="badge b-pend">Awaiting pickup</span>'}</td></tr>`).join('')}
+  </tbody></table>`:emptyState('No mailroom items yet','Deliveries received for you will appear here')}
+  </div></div>`;
+}
+
+/* ============================ APPROVALS ============================ */
+function viewApprovals(c){
+  const p=vis().filter(v=>v.status==='pending');
+  c.innerHTML=`<div class="card"><div class="hd"><h3>Pending host approvals (${p.length})</h3></div><div style="overflow:auto">
+  ${p.length?`<table><thead><tr><th>Visitor</th><th>Host</th><th>Purpose</th><th>Requested</th><th style="text-align:right">Decision</th></tr></thead><tbody>
+  ${p.map(x=>`<tr><td><div class="v-name">${vAv(x.name)}<div><b>${x.name}</b><br><span style="color:var(--muted);font-size:12px">${x.company}</span></div></div></td>
+  <td>${x.host}</td><td>${x.purpose}</td><td>${x.date}</td>
+  <td style="text-align:right;white-space:nowrap">
+    <button class="btn ok sm" onclick="approve('${x.id}')">✓ Approve</button>
+    <button class="btn danger sm" onclick="reject('${x.id}')">✕ Reject</button></td></tr>`).join('')}
+  </tbody></table>`:emptyState('🎉 No pending approvals','All caught up')}
+  </div></div>`;
+}
+function approve(id){ const v=DB.visitors.find(x=>x.id===id); v.status='checked-in'; v.checkIn=nowTime(); v.badge='V-'+(DB.badgeSeq++);
+  notify(`${v.name} approved & checked in — ${v.host} notified`,v.host); save(); toast(v.name+' approved · badge '+v.badge,'ok'); render();
+  emailHost(v.host,'Visitor approved & checked in','Visitor approved','Your guest is now on premise','The visitor you approved has been checked in and issued a badge.',[{label:'Visitor',value:v.name},{label:'Company',value:v.company},{label:'Purpose',value:v.purpose},{label:'Badge',value:v.badge},{label:'Time',value:v.checkIn}],{text:'🟢 On premise now.',tone:'green'}); }
+function reject(id){ const v=DB.visitors.find(x=>x.id===id); v.status='rejected'; notify(`Entry rejected for ${v.name}`,v.host); save(); toast(v.name+' rejected','warn'); render();
+  emailHost(v.host,'Visitor entry rejected','Visitor entry rejected','Visit decision',`Entry was rejected for ${v.name}${v.company&&v.company!=='—'?' ('+v.company+')':''}.`,[{label:'Visitor',value:v.name},{label:'Company',value:v.company},{label:'Purpose',value:v.purpose}],{text:'⛔ This visitor was not admitted.',tone:'amber'}); }
+
+/* ============================ BADGES ============================ */
+function viewBadges(c){
+  const v=vis().filter(x=>x.badge);
+  c.innerHTML=`<div class="toolbar"><div class="spacer"></div><div class="search"><span class="i">🔎</span><input placeholder="Search visitors with badges..." oninput="render()"></div></div>
+  <div class="card"><div class="hd"><h3>Issued badges</h3></div><div style="overflow:auto">
+  ${v.length?`<table><thead><tr><th>Badge</th><th>Visitor</th><th>Host</th><th>Status</th><th></th></tr></thead><tbody>
+  ${v.map(x=>`<tr><td><b>${x.badge}</b></td><td><div class="v-name">${vAv(x.name)}<b>${x.name}</b></div></td><td>${x.host}</td><td>${stBadge(x.status)}</td>
+  <td style="text-align:right"><button class="btn ghost sm" onclick="showBadge('${x.id}')">🪪 View / Print</button></td></tr>`).join('')}
+  </tbody></table>`:emptyState('No badges issued yet')}
+  </div></div>`;
+}
+function showBadge(id){
+  const x=DB.visitors.find(v=>v.id===id);
+  const hit=watchHit(x.name);
+  openModal('Visitor badge — '+x.badge,`
+    <div class="vbadge">
+      <div class="top"><div class="co">BRND.ME · ${x.branch}</div><div class="vt">VISITOR</div></div>
+      <div class="body">
+        <div class="big-av" style="background:${avColor(x.name)}">${initials(x.name)}</div>
+        <div class="nm">${x.name}</div><div class="cmp">${x.company}</div>
+        ${hit&&hit.type==='vip'?'<div class="badge b-vip" style="margin-bottom:8px">⭐ VIP</div>':''}
+        <div class="meta">
+          <div><span>Badge no.</span><b>${x.badge}</b></div>
+          <div><span>Host</span><b>${x.host}</b></div>
+          <div><span>Purpose</span><b>${x.purpose}</b></div>
+          <div><span>Check-in</span><b>${x.checkIn||'—'}</b></div>
+          <div><span>Date</span><b>${x.date}</b></div>
+        </div>
+        ${qrSVG(x.badge)}
+      </div>
+    </div>
+  `,`<button class="btn ghost" onclick="closeModal()">Close</button><button class="btn" onclick="window.print()">🖨 Print badge</button>`);
+}
+
+/* ============================ NDA ============================ */
+function viewNDA(c){
+  const v=vis().filter(x=>x.badge||x.status==='pending');
+  const signed=v.filter(x=>x.nda).length;
+  c.innerHTML=`
+  <div class="grid stats" style="grid-template-columns:repeat(3,1fr);margin-bottom:16px">
+    ${statCard(v.length,'Visitors requiring NDA','📝','#eff6ff','#2563eb')}
+    ${statCard(signed,'Signed','✅','#dcfce7','#16a34a')}
+    ${statCard(v.length-signed,'Awaiting signature','⏳','#fef3c7','#d97706')}
+  </div>
+  <div class="card"><div class="hd"><h3>NDA / document status</h3><div class="spacer"></div>
+    <button class="btn ghost sm" onclick="docModal()">＋ Upload document template</button></div>
+  <div style="overflow:auto">
+  <table><thead><tr><th>Visitor</th><th>Host</th><th>Document</th><th>Status</th><th></th></tr></thead><tbody>
+  ${v.map(x=>`<tr><td><div class="v-name">${vAv(x.name)}<b>${x.name}</b></div></td><td>${x.host}</td><td>Non-Disclosure Agreement v2</td>
+  <td>${x.nda?'<span class="badge b-in">Signed ✓</span>':'<span class="badge b-pend">Awaiting</span>'}</td>
+  <td style="text-align:right">${x.nda?`<button class="btn ghost sm" disabled>Signed</button>`:`<button class="btn sm" onclick="signNDA('${x.id}')">Collect signature</button>`}</td></tr>`).join('')||''}
+  </tbody></table>${v.length?'':emptyState('No visitors requiring documents')}
+  </div></div>`;
+}
+function signNDA(id){ const x=DB.visitors.find(v=>v.id===id);
+  openModal('Sign NDA — '+x.name,`
+    <div style="border:1px solid var(--line);border-radius:9px;padding:16px;max-height:220px;overflow:auto;background:#f8fafc;font-size:13px;color:#475569">
+      <b>NON-DISCLOSURE AGREEMENT</b><br><br>This agreement is entered into between BRND.ME ("Company") and the visitor named below. The visitor agrees to keep confidential all proprietary information disclosed during the visit, not to photograph restricted areas, and to comply with all site safety and security policies...
+    </div>
+    <div class="field" style="margin-top:16px"><label>Type full name to sign</label><input class="inp" id="nda_sig" placeholder="${x.name}"></div>
+    <label style="display:flex;gap:8px;align-items:center;font-size:13px"><input type="checkbox" id="nda_agree" style="width:auto"> I have read and agree to the terms above</label>
+  `,`<button class="btn ghost" onclick="closeModal()">Cancel</button><button class="btn" onclick="confirmNDA('${id}')">Confirm signature</button>`);
+}
+function confirmNDA(id){ const sig=val('nda_sig'); if(!sig||!document.getElementById('nda_agree').checked){toast('Signature and agreement required','err');return;}
+  const x=DB.visitors.find(v=>v.id===id); x.nda=true; save(); closeModal(); toast('NDA signed by '+x.name,'ok'); render(); }
+function docModal(){ openModal('Upload document template',`<div class="field"><label>Document name</label><input class="inp" placeholder="e.g. Safety Waiver 2026"></div>
+  <div class="field"><label>Upload file</label><input class="inp" type="file"></div>
+  <p style="color:var(--muted);font-size:13px">Uploaded documents are presented to visitors to sign before check-in. (Prototype — files are not stored.)</p>`,
+  `<button class="btn ghost" onclick="closeModal()">Cancel</button><button class="btn" onclick="closeModal();toast('Template uploaded','ok')">Upload</button>`);
+}
+
+/* ============================ MAILROOM / DELIVERIES ============================ */
+let delFilter='';
+function viewDeliveries(c){
+  let list=dels();
+  if(delFilter==='awaiting')list=list.filter(d=>d.status==='awaiting');
+  else if(delFilter==='collected')list=list.filter(d=>d.status==='collected');
+  const awaiting=dels().filter(d=>d.status==='awaiting').length;
+  const collectedToday=dels().filter(d=>d.status==='collected'&&d.date===today()).length;
+  const canManage=SESSION.role!=='security';
+  c.innerHTML=`
+  <div class="switch-note">📦 Log incoming parcels, letters and packages. The recipient is notified automatically and can be marked as collected on pickup.${SESSION.role==='security'?' (Security has view-only access.)':''}</div>
+  <div class="grid stats" style="grid-template-columns:repeat(3,1fr);margin-bottom:16px">
+    ${statCard(dels().length,'Total logged','📦','#eff6ff','#2563eb')}
+    ${statCard(awaiting,'Awaiting collection','⏳','#fef3c7','#d97706')}
+    ${statCard(collectedToday,'Collected today','✅','#dcfce7','#16a34a')}
+  </div>
+  <div class="toolbar">
+    ${canManage?`<button class="btn" onclick="deliveryModal()">＋ Log a delivery</button>`:''}
+    <select class="sel" onchange="delFilter=this.value;render()">
+      <option value=""${delFilter===''?' selected':''}>All deliveries</option>
+      <option value="awaiting"${delFilter==='awaiting'?' selected':''}>Awaiting collection</option>
+      <option value="collected"${delFilter==='collected'?' selected':''}>Collected</option>
+    </select>
+    <div class="spacer"></div>
+    <button class="btn ghost" onclick="exportDeliveries()">⬇ Export CSV</button>
+  </div>
+  <div class="card"><div class="hd"><h3>Deliveries (${list.length})</h3></div><div style="overflow:auto">
+  ${list.length?`<table><thead><tr><th>Ref</th><th>Courier</th><th>Type</th><th>Recipient</th><th>Received</th><th>By</th><th>Status</th><th></th></tr></thead><tbody>
+  ${list.map(d=>`<tr><td><b>${d.ref}</b></td><td>${d.courier}</td><td>${d.type}</td>
+  <td><div class="v-name">${vAv(d.recipient)}<div><b>${d.recipient}</b>${d.notes?`<br><span style="color:var(--muted);font-size:12px">${d.notes}</span>`:''}</div></div></td>
+  <td>${d.received}<br><span style="color:var(--muted);font-size:12px">${d.date}</span></td><td>${d.receivedBy}</td>
+  <td>${d.status==='collected'?`<span class="badge b-in">Collected ${d.collected}</span>`:'<span class="badge b-pend">Awaiting</span>'}</td>
+  <td style="text-align:right;white-space:nowrap">
+    ${d.status==='awaiting'&&canManage?`<button class="btn ghost sm" onclick="remindDelivery('${d.id}')">🔔 Remind</button><button class="btn ok sm" onclick="collectDelivery('${d.id}')">Mark collected</button>`:'<span style="color:var(--muted);font-size:12px">—</span>'}
+  </td></tr>`).join('')}
+  </tbody></table>`:emptyState('No deliveries logged')}
+  </div></div>`;
+}
+function deliveryModal(){
+  openModal('Log a delivery',`
+    <div class="row2">
+      <div class="field"><label>Courier / sender</label><input class="inp" id="d_courier" placeholder="Blue Dart, DHL, Amazon..."></div>
+      <div class="field"><label>Type</label><select class="inp" id="d_type"><option>Parcel</option><option>Document</option><option>Letter</option><option>Food</option><option>Flowers</option><option>Other</option></select></div>
+    </div>
+    <div class="field"><label>Recipient (employee) *</label>${hostInput('d_recipient','')}</div>
+    <div class="field"><label>Notes (item count, condition, tracking no.)</label><input class="inp" id="d_notes"></div>
+    <div style="background:var(--brand-light);padding:12px;border-radius:9px;font-size:13px;color:var(--brand-dark)">🔔 The recipient is notified immediately that an item is waiting at the front desk.</div>
+  `,`<button class="btn ghost" onclick="closeModal()">Cancel</button><button class="btn" onclick="saveDelivery()">Log & notify</button>`);
+}
+function saveDelivery(){
+  const recipient=val('d_recipient'); if(!recipient){toast('Recipient required','err');return;}
+  const rec={id:uid(),ref:'PKG-'+(DB.delSeq++),courier:val('d_courier')||'Walk-in',type:val('d_type'),recipient,
+    branch:BRANCH,received:nowTime(),receivedBy:SESSION.name,date:today(),status:'awaiting',collected:null,notes:val('d_notes')};
+  DB.deliveries.unshift(rec);
+  notify(`📦 ${rec.type} (${rec.courier}) received for ${recipient} — waiting at the front desk`,recipient);
+  emailHost(recipient,'You have a delivery waiting','You have a delivery waiting','Mailroom notification',`A ${String(rec.type).toLowerCase()} has arrived for you at the front desk.`,[{label:'Ref',value:rec.ref},{label:'Courier / sender',value:rec.courier},{label:'Type',value:rec.type},{label:'Received',value:rec.received},{label:'Logged by',value:rec.receivedBy}].concat(rec.notes?[{label:'Notes',value:rec.notes}]:[]),{text:'📦 Please collect it from reception.',tone:'blue'});
+  save(); closeModal(); toast(rec.ref+' logged · '+recipient+' notified','ok'); render();
+}
+function collectDelivery(id){ const d=DB.deliveries.find(x=>x.id===id); d.status='collected'; d.collected=nowTime();
+  notify(`${d.ref} collected by ${d.recipient}`,d.recipient); save(); toast(d.ref+' marked collected','ok'); render();
+  emailHost(d.recipient,'Your delivery was collected','Delivery collected','Mailroom notification',`Your ${String(d.type).toLowerCase()} (${d.ref}) has been marked as collected at the front desk.`,[{label:'Ref',value:d.ref},{label:'Courier / sender',value:d.courier},{label:'Type',value:d.type},{label:'Collected at',value:d.collected}],{text:'✅ This item has been handed over.',tone:'green'}); }
+function remindDelivery(id){ const d=DB.deliveries.find(x=>x.id===id); notify(`🔔 Reminder: your ${d.type} (${d.ref}) is still awaiting pickup at the front desk`,d.recipient); save(); toast('Reminder sent to '+d.recipient,'ok');
+  emailHost(d.recipient,'Reminder: delivery awaiting pickup','Delivery awaiting pickup','Mailroom reminder',`Your ${String(d.type).toLowerCase()} is still waiting for you at the front desk.`,[{label:'Ref',value:d.ref},{label:'Courier / sender',value:d.courier},{label:'Type',value:d.type},{label:'Received',value:d.received}],{text:'📦 Please collect it from reception.',tone:'amber'}); }
+function exportDeliveries(){
+  const rows=[['Ref','Courier','Type','Recipient','Branch','Date','Received','Received by','Status','Collected','Notes']];
+  dels().forEach(d=>rows.push([d.ref,d.courier,d.type,d.recipient,d.branch,d.date,d.received,d.receivedBy,d.status,d.collected||'',d.notes||'']));
+  const csv=rows.map(r=>r.map(c=>`"${(c||'').toString().replace(/"/g,'""')}"`).join(',')).join('\n');
+  const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'})); a.download='deliveries-'+today()+'.csv'; a.click();
+  toast('Deliveries exported','ok');
+}
+
+/* ============================ GATE PASS (MATERIAL MOVEMENT) ============================ */
+function gpBadge(status){
+  const m={pending:['b-pend','Pending'],approved:['b-vip','Approved'],exited:['b-in','Exited'],returned:['b-out','Returned'],rejected:['b-rej','Rejected']};
+  const [cls,lbl]=m[status]||['b-out',status];
+  return `<span class="badge ${cls}">${lbl}</span>`;
+}
+function renderGpTable(list){
+  if(!list.length) return emptyState('No gate passes logged');
+  return `<div class="table-wrap"><table><thead><tr><th>Code</th><th>Movement</th><th>Material</th><th>Qty</th><th>Requested by</th><th>Date</th><th>Status</th><th></th></tr></thead><tbody>
+  ${list.map(g=>{
+    const overdue=g.category==='returnable'&&g.status==='exited'&&g.expectedReturn&&g.expectedReturn<today();
+    let actions='';
+    if(g.status==='pending'&&(SESSION.role==='admin'||SESSION.role==='reception')){
+      actions+=`<button class="btn ok sm" onclick="approveGP('${g.id}')">Approve</button> <button class="btn danger sm" onclick="rejectGP('${g.id}')">Reject</button> `;
+    }
+    if(g.status==='approved'&&SESSION.role!=='employee'){
+      actions+=`<button class="btn sm" onclick="markExitedGP('${g.id}')">${g.type==='outward'?'Verify exit':'Verify entry'}</button> `;
+      if(SESSION.role==='admin'||SESSION.role==='reception') actions+=`<button class="btn danger sm" onclick="rejectGP('${g.id}')">Reject</button> `;
+    }
+    if(g.status==='exited'&&g.category==='returnable'&&SESSION.role!=='employee'){
+      actions+=`<button class="btn ghost sm" onclick="markReturnedGP('${g.id}')">Mark returned</button> `;
+    }
+    actions+=`<button class="btn ghost sm" onclick="showGatePass('${g.id}')">🚚 Slip</button>`;
+    return `<tr><td><b>${g.code}</b></td><td>${g.type==='outward'?'Outward':'Inward'}${g.category==='returnable'?' · Returnable':''}</td>
+    <td>${g.material}</td><td>${g.qty} ${g.unit}</td><td>${g.requestedBy}</td><td>${g.date}</td>
+    <td>${gpBadge(g.status)}${overdue?' <span class="badge b-rej">Overdue</span>':''}</td>
+    <td style="text-align:right;white-space:nowrap">${actions}</td></tr>`;
+  }).join('')}
+  </tbody></table></div>`;
+}
+let gpFilter='';
+function viewGatePass(c){
+  let list=gps().slice().sort((a,b)=>b.date.localeCompare(a.date));
+  if(gpFilter) list=list.filter(g=>g.status===gpFilter);
+  const all=gps();
+  const pending=all.filter(g=>g.status==='pending').length;
+  const out=all.filter(g=>g.status==='exited').length;
+  const overdue=all.filter(g=>g.category==='returnable'&&g.status==='exited'&&g.expectedReturn&&g.expectedReturn<today()).length;
+  c.innerHTML=`
+  <div class="grid stats" style="grid-template-columns:repeat(4,1fr);margin-bottom:16px">
+    ${statCard(all.length,'Total gate passes','🚚','#eff6ff','#2563eb')}
+    ${statCard(pending,'Pending approval','⏳','#fef3c7','#d97706')}
+    ${statCard(out,'Currently out','📤','#dcfce7','#16a34a')}
+    ${statCard(overdue,'Overdue returns','⚠️','#fee2e2','#dc2626')}
+  </div>
+  <div class="toolbar">
+    <button class="btn" onclick="gpModal()">＋ New gate pass</button>
+    <select class="sel" onchange="gpFilter=this.value;render()">
+      <option value=""${gpFilter===''?' selected':''}>All statuses</option>
+      ${['pending','approved','exited','returned','rejected'].map(s=>`<option value="${s}"${gpFilter===s?' selected':''}>${s}</option>`).join('')}
+    </select>
+    <div class="spacer"></div>
+    <button class="btn ghost" onclick="exportGatePasses()">⬇ Export CSV</button>
+  </div>
+  <div class="card"><div class="hd"><h3>Gate pass register (${list.length})</h3></div>${renderGpTable(list)}</div>`;
+}
+function gpModal(){
+  openModal('New gate pass',`
+    <div class="row2">
+      <div class="field"><label>Movement type</label><select class="inp" id="gp_type"><option value="outward">Outward (leaving premises)</option><option value="inward">Inward (entering premises)</option></select></div>
+      <div class="field"><label>Category</label><select class="inp" id="gp_category" onchange="gpToggleReturn('gp')"><option value="nonreturnable">Non-returnable</option><option value="returnable">Returnable</option></select></div>
+    </div>
+    <div class="field"><label>Material / item description *</label><input class="inp" id="gp_material" placeholder="e.g. Dell laptop, sample cartons..."></div>
+    <div class="row2">
+      <div class="field"><label>Quantity *</label><input class="inp" id="gp_qty" value="1"></div>
+      <div class="field"><label>Unit</label><input class="inp" id="gp_unit" placeholder="pcs, box, kg..."></div>
+    </div>
+    <div class="row2">
+      <div class="field"><label>Requested by (employee) *</label>${hostInput('gp_requestedby','')}</div>
+      <div class="field"><label>Carrier / person carrying</label><input class="inp" id="gp_carrier"></div>
+    </div>
+    <div class="row2">
+      <div class="field"><label>Vehicle number</label><input class="inp" id="gp_vehicle" placeholder="optional"></div>
+      <div class="field" id="gp_return_wrap" style="display:none"><label>Expected return date</label><input class="inp" type="date" id="gp_return" value="${today()}"></div>
+    </div>
+    <div class="field"><label>Purpose *</label><input class="inp" id="gp_purpose"></div>
+  `,`<button class="btn ghost" onclick="closeModal()">Cancel</button><button class="btn" onclick="saveGP()">Create &amp; approve</button>`);
+  gpToggleReturn('gp');
+}
+function gpToggleReturn(pfx){
+  const sel=document.getElementById(pfx+'_category'); const w=document.getElementById(pfx+'_return_wrap');
+  if(sel&&w) w.style.display=(sel.value==='returnable')?'':'none';
+}
+function saveGP(){
+  const material=val('gp_material'), purpose=val('gp_purpose'), requestedBy=val('gp_requestedby');
+  if(!material||!purpose){toast('Material and purpose are required','err');return;}
+  const category=val('gp_category');
+  const rec={id:uid(),code:'GP-'+(DB.gpSeq++),type:val('gp_type'),category,material,qty:val('gp_qty')||'1',unit:val('gp_unit')||'unit',
+    requestedBy,department:hostDept(requestedBy),carrier:val('gp_carrier')||requestedBy,vehicleNo:val('gp_vehicle'),
+    purpose,branch:BRANCH,date:today(),expectedReturn:category==='returnable'?val('gp_return'):null,
+    status:'approved',approvedBy:SESSION.name,approveTime:nowTime(),gateBy:null,gateTime:null,returnTime:null};
+  DB.gatepasses.unshift(rec);
+  notify(`Gate pass ${rec.code} approved for ${requestedBy} — ${material}`,requestedBy);
+  emailHost(requestedBy,'Gate pass approved','Gate pass approved','Material movement',`Your gate pass ${rec.code} has been approved.`,[{label:'Code',value:rec.code},{label:'Material',value:rec.material},{label:'Qty',value:rec.qty+' '+rec.unit},{label:'Movement',value:rec.type},{label:'Approved',value:rec.approvedBy+' · '+rec.approveTime}],{text:'✅ Approved — proceed to the gate.',tone:'green'});
+  save(); closeModal(); toast('Gate pass '+rec.code+' created','ok'); render();
+}
+function approveGP(id){ const g=DB.gatepasses.find(x=>x.id===id); g.status='approved'; g.approvedBy=SESSION.name; g.approveTime=nowTime();
+  notify(`Gate pass ${g.code} approved — ${g.material}`,g.requestedBy); save(); toast(g.code+' approved','ok'); render();
+  emailHost(g.requestedBy,'Gate pass approved','Gate pass approved','Material movement',`Your gate pass ${g.code} has been approved.`,[{label:'Code',value:g.code},{label:'Material',value:g.material},{label:'Qty',value:g.qty+' '+g.unit},{label:'Approved',value:g.approvedBy+' · '+g.approveTime}],{text:'✅ Approved — proceed to the gate.',tone:'green'}); }
+function rejectGP(id){ const g=DB.gatepasses.find(x=>x.id===id); g.status='rejected';
+  notify(`Gate pass ${g.code} rejected — ${g.material}`,g.requestedBy); save(); toast(g.code+' rejected','warn'); render();
+  emailHost(g.requestedBy,'Gate pass rejected','Gate pass rejected','Material movement',`Your gate pass ${g.code} was rejected.`,[{label:'Code',value:g.code},{label:'Material',value:g.material}],{text:'⛔ This request was not approved.',tone:'amber'}); }
+function markExitedGP(id){ const g=DB.gatepasses.find(x=>x.id===id); g.status='exited'; g.gateBy=SESSION.name; g.gateTime=nowTime();
+  notify(`Gate pass ${g.code} verified at gate — ${g.type==='outward'?'exited':'entered'} premises`,g.requestedBy); save(); toast(g.code+' verified at gate','ok'); render();
+  emailHost(g.requestedBy,'Gate pass verified at gate','Gate pass '+(g.type==='outward'?'exited':'entered'),'Material movement',`Gate pass ${g.code} was verified at the gate — material ${g.type==='outward'?'left':'entered'} the premises.`,[{label:'Code',value:g.code},{label:'Material',value:g.material},{label:(g.type==='outward'?'Exited at':'Entered at'),value:g.gateTime+' · '+g.gateBy}],{text:'🚚 Verified at the gate.',tone:'green'}); }
+function markReturnedGP(id){ const g=DB.gatepasses.find(x=>x.id===id); g.status='returned'; g.returnTime=nowTime();
+  notify(`Gate pass ${g.code} — material returned`,g.requestedBy); save(); toast(g.code+' marked returned','ok'); render();
+  emailHost(g.requestedBy,'Gate pass — material returned','Material returned','Material movement',`Gate pass ${g.code} has been marked as returned.`,[{label:'Code',value:g.code},{label:'Material',value:g.material},{label:'Returned at',value:g.returnTime}],{text:'↩ Returned.',tone:'green'}); }
+function showGatePass(id){
+  const g=DB.gatepasses.find(x=>x.id===id);
+  openModal('Gate pass — '+g.code,`
+    <div class="vbadge">
+      <div class="top"><div class="co">BRND.ME · ${g.branch}</div><div class="vt">GATE PASS</div></div>
+      <div class="body">
+        <div class="nm">${g.material}</div>
+        <div class="cmp">${g.qty} ${g.unit} · ${g.type==='outward'?'Outward':'Inward'} · ${g.category==='returnable'?'Returnable':'Non-returnable'}</div>
+        <div class="meta">
+          <div><span>Gate pass no.</span><b>${g.code}</b></div>
+          <div><span>Requested by</span><b>${g.requestedBy}</b></div>
+          <div><span>Department</span><b>${g.department}</b></div>
+          <div><span>Carrier</span><b>${g.carrier||'—'}</b></div>
+          ${g.vehicleNo?`<div><span>Vehicle</span><b>${g.vehicleNo}</b></div>`:''}
+          <div><span>Purpose</span><b>${g.purpose}</b></div>
+          <div><span>Date</span><b>${g.date}</b></div>
+          ${g.expectedReturn?`<div><span>Expected return</span><b>${g.expectedReturn}</b></div>`:''}
+          ${g.approvedBy?`<div><span>Approved</span><b>${g.approvedBy}${g.approveTime?' · '+g.approveTime:''}</b></div>`:''}
+          ${g.gateTime?`<div><span>${g.type==='outward'?'Exited at':'Entered at'}</span><b>${g.gateTime}${g.gateBy?' · '+g.gateBy:''}</b></div>`:''}
+          ${g.returnTime?`<div><span>Returned at</span><b>${g.returnTime}</b></div>`:''}
+          <div><span>Status</span><b>${g.status}</b></div>
+        </div>
+        ${qrSVG(g.code)}
+      </div>
+    </div>
+  `,`<button class="btn ghost" onclick="closeModal()">Close</button><button class="btn" onclick="window.print()">🖨 Print pass</button>`);
+}
+function exportGatePasses(){
+  const rows=[['Code','Type','Category','Material','Qty','Unit','Requested by','Department','Carrier','Vehicle','Purpose','Branch','Date','Expected return','Status','Approved by','Approved time','Gate by','Gate time','Return time']];
+  gps().forEach(g=>rows.push([g.code,g.type,g.category,g.material,g.qty,g.unit,g.requestedBy,g.department,g.carrier||'',g.vehicleNo||'',g.purpose,g.branch,g.date,g.expectedReturn||'',g.status,g.approvedBy||'',g.approveTime||'',g.gateBy||'',g.gateTime||'',g.returnTime||'']));
+  const csv=rows.map(r=>r.map(c=>`"${(c||'').toString().replace(/"/g,'""')}"`).join(',')).join('\n');
+  const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'})); a.download='gate-passes-'+today()+'.csv'; a.click();
+  toast('Gate passes exported','ok');
+}
+
+/* ---- employee self-service ---- */
+function myGatePasses(){ return DB.gatepasses.filter(g=>g.branch===BRANCH&&g.requestedBy===SESSION.name); }
+function viewMyGatePass(c){
+  const list=myGatePasses().sort((a,b)=>b.date.localeCompare(a.date));
+  const pending=list.filter(g=>g.status==='pending').length;
+  const out=list.filter(g=>g.status==='exited').length;
+  c.innerHTML=`
+  <div class="switch-note">🚚 Request a gate pass to take material out of (or bring material into) the premises. Admin/reception approve it, then security verifies it at the gate.</div>
+  <div class="grid stats" style="grid-template-columns:repeat(3,1fr);margin-bottom:16px">
+    ${statCard(list.length,'Total requests','🚚','#eff6ff','#2563eb')}
+    ${statCard(pending,'Pending approval','⏳','#fef3c7','#d97706')}
+    ${statCard(out,'Currently out','📤','#dcfce7','#16a34a')}
+  </div>
+  <div class="toolbar"><button class="btn" onclick="myGpModal()">＋ Request gate pass</button><div class="spacer"></div></div>
+  <div class="card"><div class="hd"><h3>Your gate passes</h3></div>${renderGpTable(list)}</div>`;
+}
+function myGpModal(){
+  openModal('Request a gate pass',`
+    <div class="row2">
+      <div class="field"><label>Movement type</label><select class="inp" id="mgp_type"><option value="outward">Taking something out</option><option value="inward">Bringing something in</option></select></div>
+      <div class="field"><label>Category</label><select class="inp" id="mgp_category" onchange="gpToggleReturn('mgp')"><option value="nonreturnable">Non-returnable</option><option value="returnable">Returnable</option></select></div>
+    </div>
+    <div class="field"><label>Material / item description *</label><input class="inp" id="mgp_material" placeholder="e.g. Company laptop"></div>
+    <div class="row2">
+      <div class="field"><label>Quantity *</label><input class="inp" id="mgp_qty" value="1"></div>
+      <div class="field"><label>Unit</label><input class="inp" id="mgp_unit" placeholder="pcs, box, kg..."></div>
+    </div>
+    <div class="row2">
+      <div class="field"><label>Carrier / person carrying</label><input class="inp" id="mgp_carrier" value="${SESSION.name}"></div>
+      <div class="field"><label>Vehicle number</label><input class="inp" id="mgp_vehicle" placeholder="optional"></div>
+    </div>
+    <div class="field" id="mgp_return_wrap" style="display:none"><label>Expected return date</label><input class="inp" type="date" id="mgp_return" value="${today()}"></div>
+    <div class="field"><label>Purpose *</label><input class="inp" id="mgp_purpose" placeholder="e.g. Client demo, WFH setup..."></div>
+  `,`<button class="btn ghost" onclick="closeModal()">Cancel</button><button class="btn" onclick="saveMyGP()">Submit request</button>`);
+  gpToggleReturn('mgp');
+}
+function saveMyGP(){
+  const material=val('mgp_material'), purpose=val('mgp_purpose');
+  if(!material||!purpose){toast('Material and purpose are required','err');return;}
+  const category=val('mgp_category');
+  const rec={id:uid(),code:'GP-'+(DB.gpSeq++),type:val('mgp_type'),category,material,qty:val('mgp_qty')||'1',unit:val('mgp_unit')||'unit',
+    requestedBy:SESSION.name,department:hostDept(SESSION.name),carrier:val('mgp_carrier')||SESSION.name,vehicleNo:val('mgp_vehicle'),
+    purpose,branch:BRANCH,date:today(),expectedReturn:category==='returnable'?val('mgp_return'):null,
+    status:'pending',approvedBy:null,approveTime:null,gateBy:null,gateTime:null,returnTime:null};
+  DB.gatepasses.unshift(rec);
+  notify(`Gate pass request from ${SESSION.name}: ${material}`);
+  save(); closeModal(); toast('Gate pass request submitted','ok'); render();
+}
+
+/* ============================ ON-PREMISE ============================ */
+function viewOnPremise(c){
+  const v=vis().filter(x=>x.status==='checked-in');
+  c.innerHTML=`
+  <div class="switch-note">📍 Live view — auto reflects current on-site visitors. ${SESSION.role==='security'?'Alert the front desk of any watchlist match.':''}</div>
+  <div class="grid stats" style="grid-template-columns:repeat(3,1fr);margin-bottom:16px">
+    ${statCard(v.length,'On premise now','🟢','#dcfce7','#16a34a')}
+    ${statCard(v.filter(x=>watchHit(x.name)).length,'Watchlist matches','⚠️','#fee2e2','#dc2626')}
+    ${statCard(new Set(v.map(x=>x.host)).size,'Hosts engaged','👤','#eff6ff','#2563eb')}
+  </div>
+  <div class="card"><div class="hd"><h3>Visitors currently inside</h3></div><div style="overflow:auto">
+  ${v.length?`<table><thead><tr><th>Visitor</th><th>Company</th><th>Host</th><th>Since</th><th>Badge</th><th>Flag</th></tr></thead><tbody>
+  ${v.map(x=>{const h=watchHit(x.name);return `<tr><td><div class="v-name">${vAv(x.name)}<b>${x.name}</b></div></td><td>${x.company}</td><td>${x.host}</td><td>${x.checkIn}</td><td><b>${x.badge}</b></td>
+  <td>${h?(h.type==='vip'?'<span class="badge b-vip">⭐ VIP</span>':'<span class="badge b-black">⚠ Blacklist</span>'):'<span style="color:var(--muted)">—</span>'}</td></tr>`;}).join('')}
+  </tbody></table>`:emptyState('No visitors on premise right now')}
+  </div></div>`;
+}
+
+/* ============================ WATCHLIST ============================ */
+function viewWatchlist(c){
+  c.innerHTML=`<div class="toolbar"><button class="btn" onclick="watchModal()">＋ Add to watchlist</button><div class="spacer"></div></div>
+  <div class="card"><div class="hd"><h3>Watchlist (${DB.watchlist.length})</h3></div><div style="overflow:auto">
+  <table><thead><tr><th>Name</th><th>Type</th><th>Reason</th><th></th></tr></thead><tbody>
+  ${DB.watchlist.map(w=>`<tr><td><div class="v-name">${vAv(w.name)}<b>${w.name}</b></div></td>
+  <td>${w.type==='vip'?'<span class="badge b-vip">⭐ VIP</span>':'<span class="badge b-black">⚠ Blacklist</span>'}</td>
+  <td>${w.reason}</td><td style="text-align:right"><button class="btn ghost sm" onclick="delWatch('${w.id}')">Remove</button></td></tr>`).join('')}
+  </tbody></table>${DB.watchlist.length?'':emptyState('Watchlist is empty')}
+  </div></div>
+  <p style="color:var(--muted);margin-top:12px;font-size:13px">💡 When a watchlisted name is checked in, the system raises an alert automatically.</p>`;
+}
+function watchModal(){ openModal('Add to watchlist',`
+  <div class="field"><label>Full name *</label><input class="inp" id="w_name"></div>
+  <div class="field"><label>Type</label><select class="inp" id="w_type"><option value="blacklist">⚠ Blacklist (deny/alert)</option><option value="vip">⭐ VIP (notify & welcome)</option></select></div>
+  <div class="field"><label>Reason / note</label><input class="inp" id="w_reason"></div>`,
+  `<button class="btn ghost" onclick="closeModal()">Cancel</button><button class="btn" onclick="saveWatch()">Add</button>`);
+}
+function saveWatch(){ const name=val('w_name'); if(!name){toast('Name required','err');return;}
+  DB.watchlist.unshift({id:uid(),name,type:val('w_type'),reason:val('w_reason')||'—'}); save(); closeModal(); toast('Added to watchlist','ok'); render(); }
+function delWatch(id){ DB.watchlist=DB.watchlist.filter(w=>w.id!==id); save(); toast('Removed','ok'); render(); }
+
+/* ============================ VISITOR LOG ============================ */
+let logFilter={q:'',status:'',purpose:'',date:''};
+function viewVisitors(c){
+  let list=DB.visitors.filter(v=>v.branch===BRANCH);
+  if(logFilter.q){const q=logFilter.q.toLowerCase(); list=list.filter(v=>[v.name,v.company,v.host,v.email].join(' ').toLowerCase().includes(q));}
+  if(logFilter.status)list=list.filter(v=>v.status===logFilter.status);
+  if(logFilter.purpose)list=list.filter(v=>v.purpose===logFilter.purpose);
+  if(logFilter.date)list=list.filter(v=>v.date===logFilter.date);
+  c.innerHTML=`
+  <div class="toolbar">
+    <div class="search"><span class="i">🔎</span><input value="${logFilter.q}" placeholder="Search name, company, host..." oninput="logFilter.q=this.value;render();focusEnd(this)"></div>
+    <select class="sel" onchange="logFilter.status=this.value;render()">
+      <option value="">All statuses</option>
+      ${['checked-in','checked-out','pending','rejected'].map(s=>`<option value="${s}"${logFilter.status===s?' selected':''}>${s}</option>`).join('')}
+    </select>
+    <select class="sel" onchange="logFilter.purpose=this.value;render()">
+      <option value="">All purposes</option>
+      ${DB.purposes.map(p=>`<option${logFilter.purpose===p?' selected':''}>${p}</option>`).join('')}
+    </select>
+    <input type="date" class="sel" value="${logFilter.date}" onchange="logFilter.date=this.value;render()" title="Filter by date">
+    ${logFilter.date?`<button class="btn ghost sm" onclick="logFilter.date='';render()">Clear date</button>`:''}
+    <div class="spacer"></div>
+    <button class="btn ghost" onclick="exportCSV()">⬇ Export CSV</button>
+  </div>
+  <div class="card"><div class="hd"><h3>Visitor log (${list.length})</h3></div><div style="overflow:auto">
+  ${list.length?`<table><thead><tr><th>Visitor</th><th>Company</th><th>Host</th><th>Purpose</th><th>Date</th><th>In</th><th>Out</th><th>Status</th></tr></thead><tbody>
+  ${list.map(x=>`<tr><td><div class="v-name">${vAv(x.name)}<b>${x.name}</b></div></td><td>${x.company}</td><td>${x.host}</td><td>${x.purpose}</td><td>${x.date}</td><td>${x.checkIn||'—'}</td><td>${x.checkOut||'—'}</td><td>${stBadge(x.status)}</td></tr>`).join('')}
+  </tbody></table>`:emptyState('No matching records')}
+  </div></div>`;
+}
+function focusEnd(el){const v=el.value;el.focus();el.value='';el.value=v;}
+function exportCSV(){
+  let list=DB.visitors.filter(v=>v.branch===BRANCH);
+  const rows=[['Name','Company','Email','Phone','Host','Purpose','Branch','Date','Check-in','Check-out','Status','Badge','NDA']];
+  list.forEach(v=>rows.push([v.name,v.company,v.email,v.phone,v.host,v.purpose,v.branch,v.date,v.checkIn||'',v.checkOut||'',v.status,v.badge||'',v.nda?'Signed':'No']));
+  const csv=rows.map(r=>r.map(c=>`"${(c||'').toString().replace(/"/g,'""')}"`).join(',')).join('\n');
+  const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'})); a.download='visitor-log-'+today()+'.csv'; a.click();
+  toast('Visitor log exported','ok');
+}
+
+/* ============================ USERS ============================ */
+let userFilter={q:'',role:''};
+function viewUsers(c){
+  let list=DB.users.slice();
+  if(userFilter.q){const q=userFilter.q.toLowerCase(); list=list.filter(u=>[u.name,u.email,u.dept,u.branch,u.empId].join(' ').toLowerCase().includes(q));}
+  if(userFilter.role)list=list.filter(u=>u.role===userFilter.role);
+  c.innerHTML=`<div class="toolbar">
+    <button class="btn" onclick="userModal()">＋ Add user</button>
+    <div class="search"><span class="i">🔎</span><input value="${userFilter.q}" placeholder="Search name, email, department..." oninput="userFilter.q=this.value;render();focusEnd(this)"></div>
+    <select class="sel" onchange="userFilter.role=this.value;render()">
+      <option value="">All roles</option>
+      ${Object.keys(ROLES).map(r=>`<option value="${r}"${userFilter.role===r?' selected':''}>${ROLES[r].label}</option>`).join('')}
+    </select>
+    ${(userFilter.q||userFilter.role)?`<button class="btn ghost sm" onclick="userFilter={q:'',role:''};render()">Clear</button>`:''}
+    <div class="spacer"></div>
+  </div>
+  <div class="switch-note">👥 One directory for everyone. Roles decide what each person can do; <b>any user (except a kiosk device account) can be selected as a host, delivery recipient or gate-pass requester</b> — including admins.</div>
+  <div class="card"><div class="hd"><h3>Users (${list.length}${list.length!==DB.users.length?' of '+DB.users.length:''})</h3></div><div style="overflow:auto">
+  <table><thead><tr><th>Name</th><th>Emp ID</th><th>Email</th><th>Role</th><th>Department</th><th>Branch</th><th></th></tr></thead><tbody>
+  ${list.length?list.map(u=>`<tr><td><div class="v-name"><span class="v-avatar" style="background:${ROLES[u.role].color}">${initials(u.name)}</span><b>${u.name}</b></div></td>
+  <td>${u.empId||'—'}</td><td>${u.email}</td><td><span class="badge" style="background:${ROLES[u.role].color}22;color:${ROLES[u.role].color}">${ROLES[u.role].label}</span></td><td>${u.dept||'—'}</td><td>${u.branch}</td>
+  <td style="text-align:right;white-space:nowrap">
+  <button class="btn ghost sm" onclick="userModal('${u.id}')">Edit</button>
+  <button class="btn ghost sm" onclick="resetPwdModal('${u.id}')">Reset password</button>
+  ${u.id!==SESSION.id?`<button class="btn ghost sm" onclick="delUser('${u.id}')">Remove</button>`:''}</td></tr>`).join(''):`<tr><td colspan="7">${emptyState('No matching users','Try a different search or role')}</td></tr>`}
+  </tbody></table></div></div>`;
+}
+function userModal(id){ const u=id?DB.users.find(x=>x.id===id):null; openModal(u?'Edit user':'Add user',`
+  <div class="row2"><div class="field"><label>Name *</label><input class="inp" id="u_name" value="${u?u.name:''}"></div>
+  <div class="field"><label>Email *</label><input class="inp" id="u_email" value="${u?u.email:''}"></div></div>
+  <div class="row2"><div class="field"><label>Employee ID</label><input class="inp" id="u_empid" value="${u&&u.empId?u.empId:''}" placeholder="e.g. MB-1023"></div>
+  <div class="field"><label>Role</label><select class="inp" id="u_role">${Object.keys(ROLES).map(r=>`<option value="${r}"${u&&u.role===r?' selected':''}>${ROLES[r].label}</option>`).join('')}</select></div></div>
+  <div class="row2"><div class="field"><label>Department</label><input class="inp" id="u_dept" value="${u&&u.dept?u.dept:''}" placeholder="e.g. Engineering"></div>
+  <div class="field"><label>Branch</label><select class="inp" id="u_branch">${DB.branches.map(b=>`<option${u&&u.branch===b?' selected':''}>${b}</option>`).join('')}</select></div></div>
+  ${u?'':`<div class="field"><label>Temp password</label><input class="inp" id="u_pass" value="1234"></div>`}`,
+  `<button class="btn ghost" onclick="closeModal()">Cancel</button><button class="btn" onclick="saveUser(${u?`'${u.id}'`:'null'})">${u?'Save changes':'Create user'}</button>`);
+}
+function saveUser(id){ const name=val('u_name'),email=val('u_email'); if(!name||!email){toast('Name and email required','err');return;}
+  const role=val('u_role'), branch=val('u_branch'), dept=val('u_dept'), empId=val('u_empid');
+  if(id){ const u=DB.users.find(x=>x.id===id); if(u){u.name=name;u.email=email;u.role=role;u.branch=branch;u.dept=dept;u.empId=empId;} save(); closeModal(); toast('User updated','ok'); render(); renderDemoChips(); return; }
+  const pass=val('u_pass')||'1234';
+  DB.users.push({id:uid(),name,email,role,branch,dept,empId,pass}); save(); closeModal(); toast('User created · welcome email sent','ok'); render(); renderDemoChips();
+  emailNotify(email,{subject:'Your VisitorFlow account is ready',heading:'Welcome to VisitorFlow',subtitle:'Your account has been created',greeting:'Hi '+name.split(' ')[0]+',',intro:'An account has been created for you on BRND.ME VisitorFlow. Use the details below to sign in.',rows:[{label:'Sign-in URL',value:location.origin},{label:'Email',value:email}].concat(empId?[{label:'Employee ID',value:empId}]:[]).concat([{label:'Temporary password',value:pass},{label:'Role',value:(ROLES[role]||{}).label||role},{label:'Location',value:branch}]),callout:{text:'🔐 Please sign in and change your password from your profile / ask an admin to reset it. Keep these credentials confidential.',tone:'blue'}}); }
+function delUser(id){ const u=DB.users.find(x=>x.id===id); if(!confirm('Remove user "'+u.name+'"? They will no longer be able to sign in.'))return;
+  DB.users=DB.users.filter(u=>u.id!==id); save(); toast('User removed','ok'); render(); renderDemoChips(); }
+function resetPwdModal(id){
+  const u=DB.users.find(x=>x.id===id);
+  openModal('Reset password — '+u.name,`
+    <p style="color:var(--muted);font-size:13px;margin-bottom:14px">Set a new sign-in password for <b>${u.name}</b> (${ROLES[u.role].label}, ${u.email}).</p>
+    <div class="field"><label>New password *</label><input class="inp" id="rp_pass" placeholder="Enter new password"></div>
+  `,`<button class="btn ghost" onclick="closeModal()">Cancel</button><button class="btn" onclick="saveResetPwd('${id}')">Reset password</button>`);
+}
+function saveResetPwd(id){
+  const p=val('rp_pass'); if(!p){toast('Enter a new password','err');return;}
+  const u=DB.users.find(x=>x.id===id); u.pass=p; save(); closeModal(); toast('Password reset for '+u.name,'ok'); renderDemoChips();
+}
+
+/* ============================ SETTINGS ============================ */
+function viewSettings(c){
+  c.innerHTML=`
+  <div class="grid two-col">
+    <div>
+      <div class="card"><div class="hd"><h3>Workplace configuration</h3></div><div class="bd">
+        <div class="field"><label>Company welcome message</label><textarea class="inp" id="set_welcome" rows="2">${DB.welcomeMsg}</textarea></div>
+        <button class="btn sm" onclick="DB.welcomeMsg=val('set_welcome');save();toast('Saved','ok')">Save message</button>
+        <div style="border-top:1px solid var(--line);margin:16px 0"></div>
+        <label style="display:flex;gap:8px;align-items:center;font-size:13px"><input type="checkbox" id="set_reqappr" style="width:auto" ${DB.requireApproval?'checked':''} onchange="DB.requireApproval=this.checked;save();toast(this.checked?'Walk-in host approval on by default':'Walk-in host approval off by default','ok')"> Require host approval by default for walk-in check-ins</label>
+        <p style="color:var(--muted);font-size:13px;margin-top:8px">Pre-ticks “Requires host approval” on the front-desk check-in form. Held as <b>pending</b> until the host approves from their <b>Visitor approvals</b> page.</p>
+        <div style="border-top:1px solid var(--line);margin:16px 0"></div>
+        <label style="display:flex;gap:8px;align-items:center;font-size:13px"><input type="checkbox" id="set_kioskappr" style="width:auto" ${DB.kioskApproval?'checked':''} onchange="DB.kioskApproval=this.checked;save();toast(this.checked?'Walk-in self check-in now needs host approval':'Walk-in self check-in no longer needs approval','ok')"> Require host approval for walk-in self (kiosk) check-in</label>
+        <p style="color:var(--muted);font-size:13px;margin-top:8px">Applies only to <b>new walk-in</b> visitors at the kiosk — they're held as <b>pending</b> and shown a “waiting for your host” screen until the host approves. <b>Pre-registered</b> guests who enter an invite code are already approved and check in immediately with a badge.</p>
+      </div></div>
+      <div class="card" style="margin-top:16px"><div class="hd"><h3>Branches / locations</h3><div class="spacer"></div>
+        <button class="btn ghost sm" onclick="addItem('branches','Branch name')">＋ Add</button></div>
+        <div class="bd"><div class="chips">${DB.branches.map((b,i)=>`<span class="chip">${b}${DB.branches.length>1?`<span class="rm" onclick="delItem('branches',${i})">✕</span>`:''}</span>`).join('')}</div></div>
+      </div>
+    </div>
+    <div>
+      <div class="card"><div class="hd"><h3>Purpose of visit</h3><div class="spacer"></div><button class="btn ghost sm" onclick="addItem('purposes','Purpose')">＋ Add</button></div>
+        <div class="bd"><div class="chips">${DB.purposes.map((p,i)=>`<span class="chip">${p}<span class="rm" onclick="delItem('purposes',${i})">✕</span></span>`).join('')}</div></div>
+      </div>
+      <div class="card" style="margin-top:16px"><div class="hd"><h3>Custom check-in fields</h3><div class="spacer"></div><button class="btn ghost sm" onclick="addItem('customFields','Field label')">＋ Add</button></div>
+        <div class="bd"><div class="chips">${DB.customFields.map((f,i)=>`<span class="chip">${f}<span class="rm" onclick="delItem('customFields',${i})">✕</span></span>`).join('')}</div>
+        <p style="color:var(--muted);font-size:13px;margin-top:10px">These appear on the visitor check-in form.</p></div>
+      </div>
+      <div class="card" style="margin-top:16px"><div class="hd"><h3>🔒 Backup &amp; data security</h3></div><div class="bd">
+        <p style="color:var(--muted);font-size:13px;margin-bottom:12px">Download an encrypted-at-rest backup of all visitors, invites, deliveries, users and settings. Store it safely and restore any time.</p>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <button class="btn sm" onclick="backupDB()">⬇ Download backup (.json)</button>
+          <button class="btn ghost sm" onclick="document.getElementById('restoreFile').click()">⬆ Restore from backup</button>
+          <input type="file" id="restoreFile" accept="application/json,.json" style="display:none" onchange="restoreDB(this)">
+        </div>
+        <div id="backupInfo" style="font-size:12px;color:var(--muted);margin-top:12px">${DB.lastBackup?('Last backup: '+DB.lastBackup):'No backup taken yet.'}</div>
+        <div style="border-top:1px solid var(--line);margin:14px 0"></div>
+        <label style="display:flex;gap:8px;align-items:center;font-size:13px;margin-bottom:10px"><input type="checkbox" id="autoBk" style="width:auto" ${DB.autoBackup?'checked':''} onchange="DB.autoBackup=this.checked;save();toast('Auto-backup '+(this.checked?'on':'off'),'ok')"> Remind me to back up on logout</label>
+        <button class="btn ghost sm danger" onclick="resetWorkspace()">↺ Reset workspace (clear all records)</button>
+      </div></div>
+    </div>
+  </div>
+  <div class="card" style="margin-top:16px"><div class="hd"><h3>📧 Email notifications (SMTP)</h3></div><div class="bd">
+    <p style="color:var(--muted);font-size:13px;margin-bottom:12px">Configure the mail server used to email employees when a visitor checks in, a delivery arrives, or a gate pass changes status. Credentials are stored on the server, never in the browser.</p>
+    <div id="smtpStatus" style="font-size:13px;margin-bottom:14px">Loading…</div>
+    <div class="row2">
+      <div class="field"><label>SMTP host</label><input class="inp" id="smtp_host" placeholder="smtp.gmail.com"></div>
+      <div class="field"><label>Port</label><input class="inp" id="smtp_port" placeholder="587"></div>
+    </div>
+    <div class="row2">
+      <div class="field"><label>Username / email</label><input class="inp" id="smtp_user" placeholder="notifications@company.com"></div>
+      <div class="field"><label>Password / app password</label><input class="inp" type="password" id="smtp_pass" placeholder="••••••••"></div>
+    </div>
+    <div class="row2">
+      <div class="field"><label>From name</label><input class="inp" id="smtp_fromname" placeholder="BRND.ME VisitorFlow"></div>
+      <div class="field"><label>From email</label><input class="inp" id="smtp_fromemail" placeholder="notifications@company.com"></div>
+    </div>
+    <div class="field"><label>HELO / EHLO hostname (optional)</label><input class="inp" id="smtp_helo" placeholder="mail.company.com — leave blank to use your sender domain"></div>
+    <div class="field"><label>Monitoring / audit emails — BCC (optional)</label><input class="inp" id="smtp_monitor" placeholder="audit@company.com, security@company.com"><span style="color:var(--muted);font-size:12px">These addresses receive a blind copy of every notification email sent, for audit &amp; monitoring.</span></div>
+    <label style="display:flex;gap:8px;align-items:center;font-size:13px;margin-bottom:14px"><input type="checkbox" id="smtp_secure" style="width:auto"> Use SSL/TLS (port 465). Leave off for STARTTLS (587).</label>
+    <div style="border-top:1px solid var(--line);margin:6px 0 16px"></div>
+    <h4 style="font-size:14px;margin-bottom:6px">Email-reply approval (IMAP)</h4>
+    <p style="color:var(--muted);font-size:13px;margin-bottom:12px">Lets a host approve a visit by <b>replying to the approval email</b> with <b>APPROVE</b> or <b>REJECT</b>. The server checks this mailbox every minute and only accepts replies sent from the host's own email address.</p>
+    <label style="display:flex;gap:8px;align-items:center;font-size:13px;margin-bottom:12px"><input type="checkbox" id="imap_on" style="width:auto"> Enable email-reply approval</label>
+    <div class="row2">
+      <div class="field"><label>IMAP host</label><input class="inp" id="imap_host" placeholder="imap.rediffmailpro.com"></div>
+      <div class="field"><label>IMAP port</label><input class="inp" id="imap_port" placeholder="993"></div>
+    </div>
+    <div class="row2">
+      <div class="field"><label>IMAP username <span style="text-transform:none;font-weight:400">(blank = same as SMTP)</span></label><input class="inp" id="imap_user" placeholder="visitor@mensabrands.com"></div>
+      <div class="field"><label>IMAP password <span style="text-transform:none;font-weight:400">(blank = same as SMTP)</span></label><input class="inp" type="password" id="imap_pass" placeholder="••••••••"></div>
+    </div>
+    <label style="display:flex;gap:8px;align-items:center;font-size:13px;margin-bottom:14px"><input type="checkbox" id="imap_secure" style="width:auto"> Use SSL/TLS (port 993)</label>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+      <button class="btn sm" onclick="saveSmtp()">Save email settings</button>
+      <input class="inp" id="smtp_test" placeholder="test@recipient.com" style="max-width:220px">
+      <button class="btn ghost sm" onclick="testSmtp()">Send test email</button>
+      <button class="btn ghost sm" onclick="mailLog()">📜 View mail log</button>
+    </div>
+  </div></div>`;
+  smtpRefresh();
+}
+function addItem(key,label){ const v=prompt('Add '+label+':'); if(v&&v.trim()){DB[key].push(v.trim());save();render();} }
+function delItem(key,i){ DB[key].splice(i,1); save(); render(); }
+
+/* ---- Backup & restore ---- */
+function backupDB(){
+  const stamp=new Date();
+  DB.lastBackup=stamp.toLocaleString('en-US', {year:'numeric',month:'short',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:true});
+  save();
+  const payload={_app:'VisitorFlow',_org:'BRND.ME',_version:1,_exportedAt:stamp.toISOString(),_exportedBy:SESSION?SESSION.email:'unknown',data:DB};
+  const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob);
+  a.download='visitorflow-backup-'+today()+'-'+stamp.toTimeString().slice(0,5).replace(':','')+'.json'; a.click();
+  const info=document.getElementById('backupInfo'); if(info)info.textContent='Last backup: '+DB.lastBackup;
+  const chk=document.getElementById('autoBk'); // keep state
+  const cnt=(DB.visitors.length+DB.invites.length+DB.deliveries.length);
+  toast('Backup downloaded · '+cnt+' records secured','ok');
+}
+function restoreDB(input){
+  const file=input.files&&input.files[0]; if(!file)return;
+  const reader=new FileReader();
+  reader.onload=e=>{
+    try{
+      const parsed=JSON.parse(e.target.result);
+      const data=parsed&&parsed.data?parsed.data:parsed;
+      if(!data||!Array.isArray(data.visitors)||!Array.isArray(data.users)){toast('Not a valid VisitorFlow backup file','err');return;}
+      if(!confirm('Restore this backup? It will REPLACE all current data ('+(data.visitors.length)+' visitors, '+(data.users.length)+' users).')){input.value='';return;}
+      // backfill any missing keys from seed for forward-compat
+      Object.keys(seed).forEach(k=>{ if(data[k]===undefined) data[k]=JSON.parse(JSON.stringify(seed[k])); });
+      DB=data; save();
+      // if current logged-in user no longer exists, log out for safety
+      if(!DB.users.find(u=>u.id===(SESSION&&SESSION.id))){ SESSION=null; logout(); renderDemoChips(); toast('Backup restored — please sign in again','ok'); return; }
+      renderDemoChips(); buildNav(); render();
+      toast('Backup restored successfully','ok');
+    }catch(err){ toast('Could not read backup file','err'); }
+    input.value='';
+  };
+  reader.readAsText(file);
+}
+
+/* ============================ KIOSK / SELF CHECK-IN ============================ */
+let KIOSK={data:{}};
+function kBody(html){document.getElementById('kioskBody').innerHTML=`<div class="k-card">${html}</div>`;}
+function kDots(step){const s=['who','form','nda','done'];return `<div class="k-steps">${s.map(x=>`<span class="k-dot ${s.indexOf(x)<=s.indexOf(step)?'on':''}"></span>`).join('')}</div>`;}
+function launchKiosk(){ KIOSK={data:{}}; document.getElementById('kiosk').classList.add('show'); kioskHome(); }
+function exitKiosk(){
+  if(!SESSION){ // login-less kiosk (URL ?kiosk / APK) — drop to staff sign-in
+    if(confirm('Exit self check-in? The staff sign-in screen will be shown.')){ document.getElementById('kiosk').classList.remove('show'); document.getElementById('app').style.display='none'; document.getElementById('login').style.display='flex'; }
+    return;
+  }
+  if(SESSION.role==='kiosk'){ if(confirm('Exit self check-in and sign out?')){ document.getElementById('kiosk').classList.remove('show'); logout(); } return; }
+  if(confirm('Exit kiosk mode and return to the admin console?')){ document.getElementById('kiosk').classList.remove('show'); render(); }
+}
+function kioskHome(){
+  KIOSK.data={};
+  kBody(`
+    <h1>Welcome to BRND.ME 👋</h1>
+    <p class="k-sub">${DB.welcomeMsg}</p>
+    <div class="k-choices">
+      <div class="k-choice" onclick="kioskForm(false)"><span class="em">🚶</span><b>I'm a new visitor</b><span>Check in at the desk</span></div>
+      <div class="k-choice" onclick="kioskInvite()"><span class="em">📩</span><b>I have an invitation</b><span>Enter your invite code</span></div>
+    </div>`);
+}
+function kioskInvite(){
+  kBody(`${kDots('who')}
+    <h1>Enter your invite code</h1>
+    <p class="k-sub">It's on the invitation email we sent you (e.g. INV-XXXXXX).</p>
+    <div class="k-field"><input class="k-inp" id="k_code" placeholder="INV-______" style="text-align:center;text-transform:uppercase;font-size:22px;letter-spacing:.1em" autofocus></div>
+    <div class="k-actions"><button class="k-big ghost" onclick="kioskHome()">Back</button><button class="k-big" onclick="kioskVerify()">Continue</button></div>`);
+}
+function kioskVerify(){
+  const code=(document.getElementById('k_code').value||'').trim().toUpperCase();
+  const inv=DB.invites.find(i=>i.branch===BRANCH&&i.code.toUpperCase()===code&&i.status!=='arrived');
+  if(!inv){ toast('Invite code not found — please try again or check in as a new visitor','err'); return; }
+  KIOSK.data={inviteId:inv.id,name:inv.name,phone:inv.phone,email:inv.email,company:'',host:inv.host,purpose:inv.purpose};
+  kioskForm(true);
+}
+function kioskForm(prefilled){
+  const d=KIOSK.data;
+  const purposes=DB.purposes;
+  if(!d.purpose)d.purpose=purposes[0];
+  kBody(`${kDots('form')}
+    <h1>${prefilled?'Confirm your details':'Tell us about you'}</h1>
+    <p class="k-sub">${prefilled?'We found your invitation — please confirm.':'Please fill in your details to check in.'}</p>
+    <div class="k-row2">
+      <div class="k-field"><label>Full name *</label><input class="k-inp" id="k_name" value="${d.name||''}"></div>
+      <div class="k-field"><label>Phone</label><input class="k-inp" id="k_phone" value="${d.phone||''}"></div>
+    </div>
+    <div class="k-row2">
+      <div class="k-field"><label>Company</label>${companyInput('k_company', d.company, 'k-inp')}</div>
+      <div class="k-field"><label>Who are you visiting? *</label>${hostInput('k_host', d.host, 'k-inp')}</div>
+    </div>
+    <div class="k-field"><label>Purpose of visit</label><div class="k-chips" id="k_purpose">${purposes.map(p=>`<span class="k-chip ${d.purpose===p?'on':''}" onclick="kPurpose('${p}')">${p}</span>`).join('')}</div></div>
+    <div class="k-field" id="k_purpose_other_wrap" style="display:${d.purpose==='Other'?'block':'none'}"><label>Please specify purpose</label><input class="k-inp" id="k_purpose_other" value="${d.purposeOther||''}" placeholder="Type the purpose of visit"></div>
+    <div class="k-actions"><button class="k-big ghost" onclick="kioskHome()">Cancel</button><button class="k-big" onclick="kioskToNDA()">Continue</button></div>`);
+}
+function kPurpose(p){ KIOSK.data.purpose=p; document.querySelectorAll('#k_purpose .k-chip').forEach(c=>c.classList.toggle('on',c.textContent===p)); const w=document.getElementById('k_purpose_other_wrap'); if(w)w.style.display=(p==='Other')?'block':'none'; }
+function kioskToNDA(){
+  const name=(document.getElementById('k_name').value||'').trim();
+  if(!name){toast('Please enter your name','err');return;}
+  const po=document.getElementById('k_purpose_other'); if(po)KIOSK.data.purposeOther=po.value.trim();
+  Object.assign(KIOSK.data,{name,phone:document.getElementById('k_phone').value.trim(),company:document.getElementById('k_company').value.trim(),host:document.getElementById('k_host').value});
+  kBody(`${kDots('nda')}
+    <h1>Non-Disclosure Agreement</h1>
+    <p class="k-sub">Please review and accept before entering.</p>
+    <div class="k-nda-box"><b>NON-DISCLOSURE AGREEMENT</b><br><br>By signing below, I agree to keep confidential all proprietary information disclosed during my visit to BRND.ME, to refrain from photographing restricted areas, and to comply with all site safety and security policies. I consent to my visit details being recorded for security purposes.</div>
+    <div class="k-field" style="margin-top:18px"><label>Type your full name to sign</label><input class="k-inp" id="k_sig" placeholder="${KIOSK.data.name}"></div>
+    <div class="k-actions"><button class="k-big ghost" onclick="kioskForm(!!KIOSK.data.inviteId)">Back</button><button class="k-big" onclick="kioskFinish()">Agree & check in</button></div>`);
+}
+function kioskFinish(){
+  const sig=(document.getElementById('k_sig').value||'').trim();
+  if(!sig){toast('Please type your name to sign the NDA','err');return;}
+  const d=KIOSK.data;
+  const purpose=(d.purpose==='Other'&&d.purposeOther)?d.purposeOther:d.purpose;
+  const hit=watchHit(d.name);
+  if(hit&&hit.type==='blacklist'){
+    kBody(`<div class="k-success"><span class="em">🛑</span><h1>Please see the front desk</h1><p class="k-sub">A staff member will assist you with your check-in.</p><div class="k-actions"><button class="k-big" onclick="kioskHome()">Done</button></div></div>`);
+    notify(`⚠️ WATCHLIST: ${d.name} attempted self check-in at kiosk — front desk alerted`);
+    save(); return;
+  }
+  if(!d.inviteId && DB.kioskApproval){
+    const rec={id:uid(),name:d.name,phone:d.phone,company:d.company||'—',email:d.email||'',host:d.host,purpose,
+      branch:BRANCH,status:'pending',checkIn:null,checkOut:null,date:today(),badge:null,nda:true,invited:false};
+    DB.visitors.unshift(rec);
+    if(d.inviteId){const i=DB.invites.find(x=>x.id===d.inviteId); if(i)i.status='arrived';}
+    notify(`Approval requested: ${d.name} is here to meet you`,d.host);
+    emailHost(d.host,'Visitor awaiting your approval','Visitor awaiting your approval','A guest self-checked in at the kiosk','A visitor used the self check-in kiosk to meet you and needs your approval before entry.',[{label:'Visitor',value:d.name},{label:'Company',value:d.company||'—'},{label:'Purpose',value:purpose},{label:'Date',value:today()}],{text:'⏳ Approve from your Visitor approvals page — or simply reply APPROVE or REJECT to this email.',tone:'amber'},{approvalId:rec.id});
+    save();
+    kBody(`<div class="k-success">
+      <span class="em">⏳</span>
+      <h1>Almost there!</h1>
+      <p class="k-sub">Thanks, ${d.name.split(' ')[0]}. We've let <b>${d.host}</b> know you've arrived. Please take a seat — they'll approve your entry shortly.</p>
+      ${hit&&hit.type==='vip'?'<p style="color:var(--purple);font-weight:700">⭐ A VIP welcome has been arranged for you.</p>':''}
+      <div class="k-actions"><button class="k-big" onclick="kioskHome()">Done</button></div>
+    </div>`);
+    if(hit&&hit.type==='vip')notify(`⭐ VIP ${d.name} arrived (kiosk) — ${hit.reason}`,d.host);
+    KIOSK._timer&&clearTimeout(KIOSK._timer);
+    KIOSK._timer=setTimeout(()=>{ if(document.getElementById('kiosk').classList.contains('show'))kioskHome(); },7000);
+    return;
+  }
+  const badge='V-'+(DB.badgeSeq++);
+  const rec={id:uid(),name:d.name,phone:d.phone,company:d.company||'—',email:d.email||'',host:d.host,purpose,
+    branch:BRANCH,status:'checked-in',checkIn:nowTime(),checkOut:null,date:today(),badge,nda:true,invited:!!d.inviteId};
+  DB.visitors.unshift(rec);
+  if(d.inviteId){const i=DB.invites.find(x=>x.id===d.inviteId); if(i)i.status='arrived';}
+  notify(`${d.name} self-checked in at kiosk — host ${d.host} notified`,d.host);
+  emailHost(d.host,'Your visitor has checked in','Your visitor has checked in','Guest self-checked in at the kiosk','Your guest has self-checked in at the kiosk and is on the way to you.',[{label:'Visitor',value:d.name},{label:'Company',value:d.company||'—'},{label:'Purpose',value:purpose},{label:'Badge',value:badge},{label:'Time',value:nowTime()}],{text:'🟢 Your visitor is now on premise.',tone:'green'});
+  save();
+  kBody(`<div class="k-success">
+    <span class="em">✅</span>
+    <h1>You're checked in!</h1>
+    <p class="k-sub">Welcome, ${d.name.split(' ')[0]}. <b>${d.host}</b> has been notified and will be with you shortly.</p>
+    <div class="k-badge-no">${badge}</div>
+    <p class="k-sub">Please collect your visitor badge from the front desk.</p>
+    ${hit&&hit.type==='vip'?'<p style="color:var(--purple);font-weight:700">⭐ A VIP welcome has been arranged for you.</p>':''}
+    <div class="k-actions"><button class="k-big" onclick="kioskHome()">Done</button></div>
+  </div>`);
+  if(hit&&hit.type==='vip')notify(`⭐ VIP ${d.name} arrived (kiosk) — ${hit.reason}`);
+  KIOSK._timer&&clearTimeout(KIOSK._timer);
+  KIOSK._timer=setTimeout(()=>{ if(document.getElementById('kiosk').classList.contains('show'))kioskHome(); },7000);
+}
+
+/* ============================ SHARED UI ============================ */
+function emptyState(t,sub){return `<div class="empty"><div class="ico">📭</div><div style="font-weight:600">${t}</div>${sub?`<div>${sub}</div>`:''}</div>`;}
+function val(id){const e=document.getElementById(id);return e?e.value.trim():'';}
+function purposeToggle(pfx){ const sel=document.getElementById(pfx+'_purpose'); const w=document.getElementById(pfx+'_purpose_other_wrap'); if(sel&&w) w.style.display=(sel.value==='Other')?'':'none'; }
+function purposeVal(pfx){ const sel=document.getElementById(pfx+'_purpose'); if(!sel) return ''; return sel.value==='Other'?(val(pfx+'_purpose_other')||'Other'):sel.value; }
+function openModal(title,body,footer){document.getElementById('modal').innerHTML=`<div class="mh"><h3>${title}</h3><button class="x" onclick="closeModal()">×</button></div><div class="mb">${body}</div><div class="mf">${footer}</div>`;document.getElementById('modalBg').classList.add('show');}
+function closeModal(){document.getElementById('modalBg').classList.remove('show');}
+document.getElementById('modalBg').addEventListener('click',e=>{if(e.target.id==='modalBg')closeModal();});
+
+function toast(msg,type){const t=document.createElement('div');t.className='toast '+(type||'');t.innerHTML=(type==='ok'?'✅ ':type==='err'?'⛔ ':type==='warn'?'⚠️ ':'')+msg;document.getElementById('toast').appendChild(t);setTimeout(()=>{t.style.opacity='0';t.style.transform='translateX(40px)';setTimeout(()=>t.remove(),250);},3200);}
+
+function notify(text,target){DB.notifications.unshift({id:uid(),text,time:nowTime(),read:false,target:target||null});if(DB.notifications.length>30)DB.notifications.pop();save();updateBadges();}
+function myNotifications(){ return DB.notifications.filter(n=>SESSION.role!=='employee'||n.target===SESSION.name); }
+function toggleNotif(e){e.stopPropagation();const p=document.getElementById('notifPanel');
+  const list=myNotifications();
+  p.innerHTML=`<div class="nh">Notifications<span style="margin-left:auto;font-size:12px;color:var(--brand);cursor:pointer" onclick="markRead()">Mark all read</span></div>
+  ${list.length?list.slice(0,10).map(n=>`<div class="notif-item ${n.read?'read':''}"><span class="d"></span><div><div class="tx">${n.text}</div><div class="tm">${n.time}</div></div></div>`).join(''):'<div class="empty" style="padding:24px">No notifications</div>'}`;
+  p.classList.toggle('show');
+}
+function markRead(){myNotifications().forEach(n=>n.read=true);save();updateBadges();toggleNotif({stopPropagation:()=>{}});toggleNotif({stopPropagation:()=>{}});}
+document.addEventListener('click',e=>{const p=document.getElementById('notifPanel');if(p&&!e.target.closest('.bell')&&!e.target.closest('.notif-panel'))p.classList.remove('show');});
+
+/* ============================ EMAIL NOTIFICATIONS (SMTP via backend) ============================ */
+function hostEmail(name){ if(!name)return ''; const u=DB.users.find(x=>x.name===name); return (u&&u.email)||''; }
+/* any user except the kiosk device account can be a host / recipient / requester */
+function hostUsers(){ return DB.users.filter(u=>u.role!=='kiosk').slice().sort((a,b)=>a.name.localeCompare(b.name)); }
+function hostOptions(sel){ return hostUsers().map(u=>`<option${sel===u.name?' selected':''}>${u.name}</option>`).join(''); }
+function hostDept(name){ return (DB.users.find(u=>u.name===name)||{}).dept||'—'; }
+/* type-ahead input backed by a datalist of users — scales past a dropdown as staff grows */
+function hostInput(id,value,cls){cls=cls||'inp';const dl=id+'_dl';const v=(value||'').replace(/"/g,'&quot;');
+  return `<input class="${cls}" id="${id}" list="${dl}" autocomplete="off" placeholder="Type a name…" value="${v}"><datalist id="${dl}">${hostUsers().map(u=>`<option value="${(u.name||'').replace(/"/g,'&quot;')}"></option>`).join('')}</datalist>`;}
+/* company field with suggestions from previously-seen companies */
+function companyList(){ return [...new Set((DB.visitors||[]).map(v=>v.company).filter(c=>c&&c!=='—'))].sort(); }
+function companyInput(id,value,cls){cls=cls||'inp';const dl=id+'_dl';const v=(value||'').replace(/"/g,'&quot;');
+  return `<input class="${cls}" id="${id}" list="${dl}" autocomplete="off" placeholder="Company name" value="${v}"><datalist id="${dl}">${companyList().map(c=>`<option value="${c.replace(/"/g,'&quot;')}"></option>`).join('')}</datalist>`;}
+function emailNotify(toEmail,payload){
+  if(!toEmail)return;
+  try{ fetch('/api/notify',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.assign({to:toEmail},payload))}).catch(()=>{}); }catch(e){}
+}
+function emailHost(hostName,subject,heading,subtitle,intro,rows,callout,extra){
+  const to=hostEmail(hostName); if(!to)return;
+  emailNotify(to,Object.assign({subject,heading,subtitle,greeting:'Hi '+((hostName||'there').split(' ')[0])+',',intro,rows,callout},extra||{}));
+}
+function emailInvite(inv){
+  if(!inv||!inv.email)return;
+  emailNotify(inv.email,{subject:'You are invited to visit BRND.ME',heading:'You are invited',subtitle:'Visitor invitation',greeting:'Hi '+((inv.name||'there').split(' ')[0])+',',
+    intro:`${inv.host} has invited you to visit BRND.ME${inv.date?' on '+inv.date:''}. Show the invite code below at the front-desk kiosk for a quick, contactless self check-in.`,
+    rows:[{label:'Host',value:inv.host},{label:'Purpose',value:inv.purpose||'—'},{label:'Date',value:inv.date||'—'},{label:'Invite code',value:inv.code}],
+    callout:{text:'📩 Enter this code at the kiosk when you arrive: '+inv.code,tone:'blue'}});
+}
+async function smtpLoad(){ try{ const r=await fetch('/api/config'); return await r.json(); }catch(e){ return {configured:false,error:true}; } }
+async function smtpRefresh(){
+  const el=document.getElementById('smtpStatus'); if(!el)return;
+  const s=await smtpLoad();
+  if(s.error){ el.innerHTML='<span style="color:var(--red)">⚠ Email backend not reachable.</span>'; return; }
+  el.innerHTML=s.configured?`<span style="color:var(--green)">✓ Configured — ${s.host}:${s.port} as ${s.user}</span>`:'<span style="color:var(--muted)">Not configured yet — fill in the fields below and save.</span>';
+  const set=(id,v)=>{const e=document.getElementById(id); if(e)e.value=v;};
+  set('smtp_host',s.host||''); set('smtp_port',s.port||587); set('smtp_user',s.user||''); set('smtp_fromname',s.fromName||''); set('smtp_fromemail',s.fromEmail||''); set('smtp_helo',s.heloHost||''); set('smtp_monitor',s.monitorEmails||'');
+  const sec=document.getElementById('smtp_secure'); if(sec)sec.checked=!!s.secure;
+  const pw=document.getElementById('smtp_pass'); if(pw&&s.hasPass)pw.placeholder='•••••••• (saved — leave blank to keep)';
+  set('imap_host',s.imapHost||''); set('imap_port',s.imapPort||993); set('imap_user',s.imapUser||'');
+  const isec=document.getElementById('imap_secure'); if(isec)isec.checked=(s.imapSecure!==false);
+  const ion=document.getElementById('imap_on'); if(ion)ion.checked=!!s.imapReplyApproval;
+  const ipw=document.getElementById('imap_pass'); if(ipw&&s.hasImapPass)ipw.placeholder='•••••••• (saved — leave blank to keep)';
+}
+async function saveSmtp(){
+  const body={host:val('smtp_host'),port:val('smtp_port'),secure:document.getElementById('smtp_secure').checked,user:val('smtp_user'),pass:document.getElementById('smtp_pass').value,fromName:val('smtp_fromname'),fromEmail:val('smtp_fromemail'),heloHost:val('smtp_helo'),
+    imapHost:val('imap_host'),imapPort:val('imap_port'),imapSecure:document.getElementById('imap_secure').checked,imapUser:val('imap_user'),imapPass:document.getElementById('imap_pass').value,imapReplyApproval:document.getElementById('imap_on').checked,
+    monitorEmails:val('smtp_monitor')};
+  if(!body.host||!body.user){toast('SMTP host and username are required','err');return;}
+  try{ await fetch('/api/config',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}); document.getElementById('smtp_pass').value=''; toast('SMTP settings saved','ok'); smtpRefresh(); }
+  catch(e){ toast('Could not save — email backend unreachable','err'); }
+}
+async function testSmtp(){
+  const to=val('smtp_test'); if(!to){toast('Enter a test recipient email','err');return;}
+  toast('Sending test email…','');
+  try{ const r=await fetch('/api/test',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({to})}); const j=await r.json(); j.sent?toast('Test email sent to '+to,'ok'):toast('Test failed: '+(j.error||'unknown'),'err'); }
+  catch(e){ toast('Test failed — email backend unreachable','err'); }
+}
+async function mailLog(){
+  let logs=[];
+  try{ const r=await fetch('/api/logs?limit=200',{cache:'no-store'}); const j=await r.json(); logs=j.logs||[]; }
+  catch(e){ toast('Email backend unreachable','err'); return; }
+  const fmt=t=>{ try{return new Date(t).toLocaleString('en-IN',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:true});}catch(e){return t;} };
+  const esc=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+  const stB=s=>{ const m={sent:['b-in','Sent'],applied:['b-in','Applied'],error:['b-rej','Error'],skipped:['b-out','Skipped'],ignored:['b-pend','Ignored']}; const [c,l]=m[s]||['b-out',s]; return `<span class="badge ${c}">${l}</span>`; };
+  const tyB=t=>({notify:'✉️ Notify',test:'🧪 Test',approval:'✅ Approval',imap:'📥 IMAP'}[t]||t);
+  const rows=logs.length?logs.map(e=>`<tr><td style="white-space:nowrap;font-size:12px">${fmt(e.ts)}</td><td style="white-space:nowrap;font-size:12px">${tyB(e.type)}</td><td style="font-size:12px">${esc(e.to)||'—'}</td><td style="font-size:12px">${esc(e.subject)}${e.detail?`<br><span style="color:var(--muted);font-size:11px">${esc(e.detail)}</span>`:''}</td><td>${stB(e.status)}</td></tr>`).join(''):`<tr><td colspan="5">${emptyState('No mail activity logged yet','Sent notifications, tests and email approvals will appear here')}</td></tr>`;
+  openModal('Mail log — notification delivery ('+logs.length+')',
+    `<div style="overflow:auto"><table><thead><tr><th>Time</th><th>Type</th><th>Recipient</th><th>Subject / detail</th><th>Status</th></tr></thead><tbody>${rows}</tbody></table></div>`,
+    `<button class="btn ghost danger" onclick="mailLogClear()">Clear log</button><div style="flex:1"></div><button class="btn ghost" onclick="mailLog()">↻ Refresh</button><button class="btn" onclick="closeModal()">Close</button>`);
+}
+async function mailLogClear(){ if(!confirm('Clear the mail log?'))return; try{ await fetch('/api/logs/clear',{method:'POST'}); toast('Mail log cleared','ok'); mailLog(); }catch(e){ toast('Could not clear log','err'); } }
+function resetWorkspace(){
+  const t=prompt('This permanently clears ALL records (visitors, invites, deliveries, gate passes, hosts) and keeps only the admin account. This cannot be undone.\n\nType RESET to confirm:');
+  if(t!=='RESET'){ if(t!==null)toast('Reset cancelled','warn'); return; }
+  localStorage.removeItem('vms_db'); DB=JSON.parse(JSON.stringify(seed)); save();
+  SESSION=null; document.getElementById('app').style.display='none'; document.getElementById('login').style.display='flex';
+  toast('Workspace reset — please sign in again','ok');
+}
+
+/* ============================ QR CODE ENCODER (ISO/IEC 18004 Model 2, byte mode) ============================ */
+const QR_GF_EXP=new Array(512), QR_GF_LOG=new Array(256);
+(function(){
+  let x=1;
+  for(let i=0;i<255;i++){ QR_GF_EXP[i]=x; QR_GF_LOG[x]=i; x<<=1; if(x&0x100) x^=0x11D; }
+  for(let i=255;i<512;i++) QR_GF_EXP[i]=QR_GF_EXP[i-255];
+})();
+function qrGfMul(a,b){ if(a===0||b===0) return 0; return QR_GF_EXP[QR_GF_LOG[a]+QR_GF_LOG[b]]; }
+function qrRsGenPoly(degree){
+  let poly=[1];
+  for(let i=0;i<degree;i++){
+    const next=new Array(poly.length+1).fill(0);
+    for(let j=0;j<poly.length;j++){
+      next[j]^=poly[j];
+      next[j+1]^=qrGfMul(poly[j],QR_GF_EXP[i]);
+    }
+    poly=next;
+  }
+  return poly;
+}
+function qrRsEncode(dataBytes,ecLen){
+  const gen=qrRsGenPoly(ecLen);
+  const res=dataBytes.concat(new Array(ecLen).fill(0));
+  for(let i=0;i<dataBytes.length;i++){
+    const coef=res[i];
+    if(coef!==0){ for(let j=0;j<gen.length;j++) res[i+j]^=qrGfMul(gen[j],coef); }
+  }
+  return res.slice(dataBytes.length);
+}
+/* [ecCodewordsPerBlock, numBlocks, dataCodewordsPerBlock] for versions 1-6, levels L & M (byte mode short strings never need higher) */
+const QR_RS_BLOCKS={
+  L:{1:[7,1,19],2:[10,1,34],3:[15,1,55],4:[20,1,80],5:[26,1,108],6:[18,2,68]},
+  M:{1:[10,1,16],2:[16,1,28],3:[26,1,44],4:[18,2,32],5:[24,2,43],6:[16,4,27]}
+};
+const QR_REMAINDER_BITS=[0,7,7,7,7,7];
+const QR_ALIGN_CENTER={2:18,3:22,4:26,5:30,6:34};
+function qrBuildMatrix(text,level){
+  level=level||'M';
+  const bytes=Array.from(String(text)).map(c=>c.charCodeAt(0)&0xFF);
+  let version=null,blockInfo=null;
+  for(let v=1;v<=6;v++){
+    const info=QR_RS_BLOCKS[level][v];
+    const dataCap=info[1]*info[2];
+    const headerBits=4+8; // mode + byte-mode char count (versions 1-9)
+    const capBits=dataCap*8;
+    if(headerBits+bytes.length*8+4<=capBits){ version=v; blockInfo=info; break; }
+  }
+  if(!version){ version=6; blockInfo=QR_RS_BLOCKS[level][6]; } // fall back, will truncate if ever exceeded
+  const [ecPerBlock,numBlocks,dataPerBlock]=blockInfo;
+  const totalDataCodewords=numBlocks*dataPerBlock;
+  // ---- build bit buffer ----
+  const bits=[];
+  const pushBits=(val,len)=>{ for(let i=len-1;i>=0;i--) bits.push((val>>i)&1); };
+  pushBits(4,4); // byte mode indicator 0100
+  pushBits(Math.min(bytes.length,dataPerBlock*numBlocks),8);
+  bytes.slice(0,totalDataCodewords-2).forEach(b=>pushBits(b,8));
+  for(let i=0;i<4&&bits.length<totalDataCodewords*8;i++) bits.push(0);
+  while(bits.length%8!==0) bits.push(0);
+  const dataCodewords=[];
+  for(let i=0;i<bits.length;i+=8){ let b=0; for(let j=0;j<8;j++) b=(b<<1)|bits[i+j]; dataCodewords.push(b); }
+  const padBytes=[0xEC,0x11];
+  let pi=0;
+  while(dataCodewords.length<totalDataCodewords) dataCodewords.push(padBytes[pi++%2]);
+  // ---- split into blocks, compute RS, interleave ----
+  const blocks=[];
+  for(let i=0;i<numBlocks;i++) blocks.push(dataCodewords.slice(i*dataPerBlock,(i+1)*dataPerBlock));
+  const ecBlocks=blocks.map(b=>qrRsEncode(b,ecPerBlock));
+  const finalCodewords=[];
+  for(let i=0;i<dataPerBlock;i++) for(let b=0;b<numBlocks;b++) finalCodewords.push(blocks[b][i]);
+  for(let i=0;i<ecPerBlock;i++) for(let b=0;b<numBlocks;b++) finalCodewords.push(ecBlocks[b][i]);
+  const finalBits=[];
+  finalCodewords.forEach(cw=>{ for(let i=7;i>=0;i--) finalBits.push((cw>>i)&1); });
+  for(let i=0;i<QR_REMAINDER_BITS[version-1];i++) finalBits.push(0);
+  // ---- build module grid ----
+  const size=17+4*version;
+  const mat=Array.from({length:size},()=>new Array(size).fill(false));
+  const isFn=Array.from({length:size},()=>new Array(size).fill(false));
+  function setFinder(row,col){
+    for(let r=-1;r<=7;r++){ if(row+r<0||row+r>=size) continue;
+      for(let c=-1;c<=7;c++){ if(col+c<0||col+c>=size) continue;
+        const dark=(r>=0&&r<=6&&(c===0||c===6))||(c>=0&&c<=6&&(r===0||r===6))||(r>=2&&r<=4&&c>=2&&c<=4);
+        mat[row+r][col+c]=dark; isFn[row+r][col+c]=true;
+      }
+    }
+  }
+  setFinder(0,0); setFinder(0,size-7); setFinder(size-7,0);
+  for(let i=8;i<size-8;i++){
+    const v=(i%2===0);
+    mat[6][i]=v; isFn[6][i]=true;
+    mat[i][6]=v; isFn[i][6]=true;
+  }
+  const ac=QR_ALIGN_CENTER[version];
+  if(ac){
+    for(let r=-2;r<=2;r++) for(let c=-2;c<=2;c++){
+      const dark=(r===-2||r===2||c===-2||c===2||(r===0&&c===0));
+      mat[ac+r][ac+c]=dark; isFn[ac+r][ac+c]=true;
+    }
+  }
+  for(let i=0;i<8;i++){ isFn[8][i]=true; isFn[i][8]=true; isFn[8][size-1-i]=true; isFn[size-1-i][8]=true; }
+  isFn[8][8]=true;
+  // ---- place data bits, snake pattern, fixed mask 0: (row+col)%2===0 ----
+  let bitIdx=0, dir=-1, row=size-1;
+  for(let col=size-1; col>0; col-=2){
+    if(col===6) col--;
+    while(true){
+      for(let c=0;c<2;c++){
+        const curCol=col-c;
+        if(!isFn[row][curCol]){
+          let bit=bitIdx<finalBits.length?finalBits[bitIdx]:0; bitIdx++;
+          if((row+curCol)%2===0) bit^=1;
+          mat[row][curCol]=!!bit;
+        }
+      }
+      row+=dir;
+      if(row<0||row>=size){ dir=-dir; row+=dir; break; }
+    }
+  }
+  // ---- format info (EC level + fixed mask pattern 0) ----
+  const ecLevelBits={L:1,M:0,Q:3,H:2}[level];
+  const typeData=(ecLevelBits<<3)|0;
+  let d=typeData<<10;
+  const G15=0x537;
+  const bitLen=n=>{ let l=0; while(n){ l++; n>>>=1; } return l; };
+  while(bitLen(d)-bitLen(G15)>=0) d^=(G15<<(bitLen(d)-bitLen(G15)));
+  const typeBits=((typeData<<10)|d)^0x5412;
+  for(let i=0;i<15;i++){
+    const mod=((typeBits>>i)&1)===1;
+    if(i<6) mat[i][8]=mod; else if(i<8) mat[i+1][8]=mod; else mat[size-15+i][8]=mod;
+    if(i<8) mat[8][size-1-i]=mod; else if(i<9) mat[8][15-i-1+1]=mod; else mat[8][15-i-1]=mod;
+  }
+  mat[size-8][8]=true;
+  return mat;
+}
+function qrSVG(text){
+  const mat=qrBuildMatrix(text,'M');
+  const n=mat.length, quiet=4, cell=4, total=n+quiet*2;
+  let rects='';
+  for(let r=0;r<n;r++) for(let c=0;c<n;c++){
+    if(mat[r][c]) rects+=`<rect x="${(c+quiet)*cell}" y="${(r+quiet)*cell}" width="${cell}" height="${cell}"/>`;
+  }
+  const px=total*cell;
+  return `<svg class="qr" viewBox="0 0 ${px} ${px}" width="130" height="130"><rect width="${px}" height="${px}" fill="#fff"/><g fill="#0f172a">${rects}</g></svg>`;
+}
+
+/* ============================ CROSS-TAB SYNC ============================ */
+window.addEventListener('storage', e=>{
+  if(e.key!=='vms_db'||!e.newValue)return;
+  try{ DB=JSON.parse(e.newValue); }catch(err){ return; }
+  renderDemoChips();
+  if(SESSION) render();
+});
+
+/* ============================ BOOT ============================ */
+applyTheme(localStorage.getItem('vms_theme')||'light');
+(async function boot(){ await load(); renderDemoChips(); tryKioskAutostart(); })();
+function tryKioskAutostart(){
+  const p=new URLSearchParams(location.search);
+  if(!p.has('kiosk'))return;
+  KIOSK_AUTOSTART=true;
+  const b=decodeURIComponent(p.get('kiosk')||'').trim();
+  BRANCH=(DB.branches||[]).includes(b)?b:((DB.branches&&DB.branches[0])||'HQ — Bangalore');
+  document.getElementById('login').style.display='none';
+  document.getElementById('app').style.display='none';
+  launchKiosk();
+}
+</script>
+</body>
+</html>

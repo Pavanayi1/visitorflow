@@ -1,0 +1,21 @@
+# Android build artifacts & machine-specific / signing files
+kiosk-android/build/
+kiosk-android/local.properties
+kiosk-android/debug.keystore
+kiosk-android/VisitorFlowKiosk.apk
+kiosk-android/VisitorFlowKiosk.apk.idsig
+kiosk-android/.gradle/
+kiosk-android/.idea/
+
+# Node
+node_modules/
+npm-debug.log
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Runtime data (never committed; lives in the Docker volume)
+**/data/smtp.json
+**/data/db.json
+**/data/maillog.json
