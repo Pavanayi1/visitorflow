@@ -4,72 +4,79 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>VisitorFlow — Visitor Management System</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
   :root{
-    --brand:#2563eb; --brand-dark:#1e40af; --brand-light:#eff6ff;
-    --ink:#0f172a; --muted:#64748b; --line:#e2e8f0; --bg:#f1f5f9; --card:#ffffff;
-    --green:#16a34a; --green-bg:#dcfce7; --amber:#d97706; --amber-bg:#fef3c7;
-    --red:#dc2626; --red-bg:#fee2e2; --purple:#7c3aed; --purple-bg:#f3e8ff;
-    --radius:12px; --shadow:0 1px 3px rgba(15,23,42,.08),0 1px 2px rgba(15,23,42,.04);
+    --brand:#B8942E; --brand-dark:#9E7F24; --brand-light:#F5EEDA; --brand-strong:#8A6C1B;
+    --ink:#1B1B1E; --ink-2:#3C3C42; --muted:#78767D; --line:#E6E2D6; --line-2:#EFEBE1; --bg:#F4F2EA; --card:#ffffff; --card-2:#FAF8F1;
+    --green:#1F8A4C; --green-bg:#E5F3E9; --amber:#AE7708; --amber-bg:#F9EFD5;
+    --red:#C13B34; --red-bg:#F9E7E4; --purple:#7458B8; --purple-bg:#EEE9F8;
+    --sidebar:#161616; --sidebar-2:#242423; --sidebar-active:#2A2822; --sidebar-ink:#A7A59C;
+    --radius:16px;
+    --shadow:0 1px 2px rgba(27,27,30,.06),0 1px 1px rgba(27,27,30,.04);
+    --shadow-md:0 8px 22px rgba(27,27,30,.09),0 2px 6px rgba(27,27,30,.05);
+    --shadow-lg:0 30px 64px rgba(27,27,30,.24),0 10px 24px rgba(27,27,30,.12);
   }
   *{box-sizing:border-box;margin:0;padding:0}
-  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:14px;line-height:1.5}
+  body{font-family:Manrope,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:14px;line-height:1.5}
   button{font-family:inherit;cursor:pointer}
   input,select,textarea{font-family:inherit;font-size:14px}
+  h1,h2,h3,.logo,.brandwrap .vf,.sidebar .prod,.topbar h2,.stat .n,.k-card h1,.vbadge .vt,.k-badge-no{font-family:'Space Grotesk',Manrope,sans-serif}
   .hidden{display:none!important}
 
   /* LOGIN */
-  #login{min-height:100vh;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#1e3a8a,#2563eb 55%,#3b82f6)}
-  .login-card{background:#fff;border-radius:16px;box-shadow:0 20px 50px rgba(0,0,0,.3);width:400px;max-width:92vw;padding:36px 34px}
-  .logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:22px;color:var(--brand)}
-  .logo .dot{width:30px;height:30px;border-radius:8px;background:var(--brand);color:#fff;display:grid;place-items:center;font-size:16px}
+  #login{min-height:100vh;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 30% 20%,#2a2620 0%,#161616 55%,#0c0c0c 100%)}
+  .login-card{background:#fff;border-radius:20px;box-shadow:var(--shadow-lg);width:400px;max-width:92vw;padding:36px 34px}
+  .logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:22px;color:var(--ink)}
+  .logo .dot{width:30px;height:30px;border-radius:9px;background:var(--brand);color:#fff;display:grid;place-items:center;font-size:16px}
   .logo img{height:26px;width:auto;display:block}
   .brandwrap{display:flex;align-items:center;gap:10px}
-  .brandwrap .vf{font-weight:800;font-size:20px;color:var(--brand)}
+  .brandwrap .vf{font-weight:700;font-size:20px;color:var(--ink)}
   .brandwrap .by{font-size:11px;color:var(--muted);font-weight:600}
   .sidebar .logo-box{padding:0 20px 18px}
   .sidebar .logo-pill{background:#fff;border-radius:9px;padding:8px 12px;display:inline-flex;align-items:center}
   .sidebar .logo-pill img{height:22px}
-  .sidebar .prod{color:#fff;font-weight:800;font-size:16px;margin-top:10px;display:flex;align-items:center;gap:8px}
-  .sidebar .prod .dot{width:26px;height:26px;border-radius:7px;background:var(--brand);display:grid;place-items:center;font-size:14px}
-  .login-card h1{font-size:18px;margin:22px 0 4px}
+  .sidebar .prod{color:#fff;font-weight:700;font-size:16px;margin-top:10px;display:flex;align-items:center;gap:8px}
+  .sidebar .prod .dot{width:26px;height:26px;border-radius:8px;background:var(--brand);display:grid;place-items:center;font-size:14px}
+  .login-card h1{font-size:18px;margin:22px 0 4px;font-family:Manrope,sans-serif}
   .login-card p.sub{color:var(--muted);margin-bottom:20px}
   label.fld{display:block;font-weight:600;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin:14px 0 6px}
-  .inp{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:9px;background:#fff;outline:none;transition:.15s}
+  .inp{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;outline:none;transition:.15s}
   .inp:focus{border-color:var(--brand);box-shadow:0 0 0 3px var(--brand-light)}
-  .btn{background:var(--brand);color:#fff;border:none;padding:11px 16px;border-radius:9px;font-weight:600;transition:.15s}
+  .btn{background:var(--brand);color:#fff;border:none;padding:11px 16px;border-radius:10px;font-weight:700;transition:.15s}
   .btn:hover{background:var(--brand-dark)}
   .btn.full{width:100%;margin-top:20px;padding:12px}
-  .btn.ghost{background:#fff;color:var(--ink);border:1px solid var(--line)}
+  .btn.ghost{background:#fff;color:var(--ink);border:1px solid var(--line);font-weight:600}
   .btn.ghost:hover{background:var(--bg)}
   .btn.sm{padding:6px 12px;font-size:13px;border-radius:8px}
-  .btn.danger{background:var(--red)} .btn.danger:hover{background:#b91c1c}
-  .btn.ok{background:var(--green)} .btn.ok:hover{background:#15803d}
+  .btn.danger{background:var(--red)} .btn.danger:hover{background:#a02f29}
+  .btn.ok{background:var(--green)} .btn.ok:hover{background:#186e3c}
   .demo-accts{margin-top:18px;border-top:1px solid var(--line);padding-top:16px}
   .demo-accts .t{font-size:12px;color:var(--muted);margin-bottom:8px}
   #demoChips{max-height:250px;overflow-y:auto;padding-right:4px}
-  .demo-chip{display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border:1px solid var(--line);border-radius:8px;margin-bottom:7px;cursor:pointer;transition:.15s}
+  .demo-chip{display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border:1px solid var(--line);border-radius:10px;margin-bottom:7px;cursor:pointer;transition:.15s}
   .demo-chip:hover{border-color:var(--brand);background:var(--brand-light)}
   .demo-chip b{font-size:13px} .demo-chip span{font-size:12px;color:var(--muted)}
 
   /* APP LAYOUT */
   #app{display:none;min-height:100vh}
-  .sidebar{position:fixed;top:0;left:0;bottom:0;width:230px;background:#0f172a;color:#cbd5e1;display:flex;flex-direction:column;padding:18px 0}
+  .sidebar{position:fixed;top:0;left:0;bottom:0;width:230px;background:var(--sidebar);color:var(--sidebar-ink);display:flex;flex-direction:column;padding:18px 0}
   .sidebar .logo{color:#fff;padding:0 20px 18px;font-size:18px}
   .sidebar .logo .dot{background:var(--brand)}
-  .nav-item{display:flex;align-items:center;gap:11px;padding:10px 20px;color:#94a3b8;font-weight:500;cursor:pointer;border-left:3px solid transparent;transition:.12s}
-  .nav-item:hover{background:#1e293b;color:#e2e8f0}
-  .nav-item.active{background:#1e293b;color:#fff;border-left-color:var(--brand)}
-  .nav-item .ico{width:18px;text-align:center;font-size:15px}
+  .nav-item{display:flex;align-items:center;gap:11px;margin:1px 10px;padding:10px 12px;color:var(--sidebar-ink);font-weight:500;cursor:pointer;border-radius:9px;border-left:3px solid transparent;transition:.12s}
+  .nav-item:hover{background:var(--sidebar-2);color:#f2f0e8}
+  .nav-item.active{background:var(--sidebar-active);color:#fff;border-left-color:var(--brand)}
+  .nav-item .ico{width:18px;display:inline-flex;align-items:center;justify-content:center;flex:none}
   .nav-badge{margin-left:auto;background:var(--red);color:#fff;font-size:11px;font-weight:700;padding:1px 7px;border-radius:10px}
-  .nav-sec{padding:16px 20px 6px;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:#475569;font-weight:700}
+  .nav-sec{padding:16px 20px 6px;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:#65635c;font-weight:700}
 
   .main{margin-left:230px;min-height:100vh;display:flex;flex-direction:column}
   .topbar{background:#fff;border-bottom:1px solid var(--line);padding:0 26px;height:62px;display:flex;align-items:center;gap:16px;position:sticky;top:0;z-index:20}
   .topbar h2{font-size:18px;font-weight:700}
   .topbar .spacer{flex:1}
-  .branch-pill{background:var(--brand-light);color:var(--brand-dark);padding:6px 12px;border-radius:20px;font-weight:600;font-size:13px}
-  .bell{position:relative;width:38px;height:38px;border-radius:9px;border:1px solid var(--line);background:#fff;display:grid;place-items:center;font-size:16px}
+  .branch-pill{background:var(--brand-light);color:var(--brand-strong);padding:6px 12px;border-radius:20px;font-weight:600;font-size:13px}
+  .bell{position:relative;width:38px;height:38px;border-radius:10px;border:1px solid var(--line);background:#fff;display:grid;place-items:center;font-size:16px}
   .bell .cnt{position:absolute;top:-5px;right:-5px;background:var(--red);color:#fff;font-size:10px;font-weight:700;padding:1px 5px;border-radius:9px}
   .who{display:flex;align-items:center;gap:10px}
   .avatar{width:38px;height:38px;border-radius:50%;background:var(--brand);color:#fff;display:grid;place-items:center;font-weight:700}
@@ -78,10 +85,11 @@
   .content{padding:26px;flex:1}
   .grid{display:grid;gap:16px}
   .stats{grid-template-columns:repeat(5,1fr)}
-  .stat{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow)}
-  .stat .n{font-size:30px;font-weight:800;line-height:1}
+  .stat{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow);transition:.15s}
+  .stat:hover{box-shadow:var(--shadow-md);transform:translateY(-2px)}
+  .stat .n{font-size:30px;font-weight:700;line-height:1}
   .stat .l{color:var(--muted);margin-top:6px;font-size:13px}
-  .stat .ico{float:right;width:40px;height:40px;border-radius:10px;display:grid;place-items:center;font-size:18px}
+  .stat .ico{float:right;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-size:18px}
   .card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
   .card .hd{padding:16px 18px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px}
   .card .hd h3{font-size:15px;font-weight:700} .card .hd .spacer{flex:1}
@@ -89,15 +97,15 @@
   .two-col{grid-template-columns:2fr 1fr;align-items:start}
 
   table{width:100%;border-collapse:collapse}
-  th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);padding:11px 14px;border-bottom:1px solid var(--line);font-weight:700;background:#f8fafc}
+  th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);padding:11px 14px;border-bottom:1px solid var(--line);font-weight:700;background:var(--card-2)}
   td{padding:11px 14px;border-bottom:1px solid var(--line);vertical-align:middle}
   tr:last-child td{border-bottom:none}
-  tr:hover td{background:#f8fafc}
+  tr:hover td{background:var(--card-2)}
   .v-name{display:flex;align-items:center;gap:10px}
   .v-avatar{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:700;color:#fff;font-size:13px;flex:none}
   .badge{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:20px;font-size:12px;font-weight:600}
   .b-in{background:var(--green-bg);color:var(--green)}
-  .b-out{background:#e2e8f0;color:var(--muted)}
+  .b-out{background:var(--line-2);color:var(--muted)}
   .b-pend{background:var(--amber-bg);color:var(--amber)}
   .b-rej{background:var(--red-bg);color:var(--red)}
   .b-vip{background:var(--purple-bg);color:var(--purple)}
@@ -106,15 +114,15 @@
   .toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
   .toolbar .spacer{flex:1}
   .search{position:relative}
-  .search input{padding:9px 12px 9px 34px;border:1px solid var(--line);border-radius:9px;width:260px;outline:none}
+  .search input{padding:9px 12px 9px 34px;border:1px solid var(--line);border-radius:10px;width:260px;outline:none}
   .search input:focus{border-color:var(--brand);box-shadow:0 0 0 3px var(--brand-light)}
-  .search .i{position:absolute;left:11px;top:9px;color:var(--muted)}
-  .sel{padding:9px 12px;border:1px solid var(--line);border-radius:9px;background:#fff;outline:none}
+  .search .i{position:absolute;left:11px;top:9px;color:var(--muted);display:flex}
+  .sel{padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;outline:none}
 
   /* MODAL */
-  .modal-bg{position:fixed;inset:0;background:rgba(15,23,42,.5);display:none;align-items:flex-start;justify-content:center;z-index:100;padding:40px 16px;overflow:auto}
+  .modal-bg{position:fixed;inset:0;background:rgba(22,22,22,.55);display:none;align-items:flex-start;justify-content:center;z-index:100;padding:40px 16px;overflow:auto}
   .modal-bg.show{display:flex}
-  .modal{background:#fff;border-radius:14px;width:520px;max-width:96vw;box-shadow:0 20px 60px rgba(0,0,0,.3);animation:pop .18s}
+  .modal{background:#fff;border-radius:18px;width:520px;max-width:96vw;box-shadow:var(--shadow-lg);animation:pop .18s}
   @keyframes pop{from{transform:translateY(12px);opacity:0}to{transform:none;opacity:1}}
   .modal .mh{padding:18px 22px;border-bottom:1px solid var(--line);display:flex;align-items:center}
   .modal .mh h3{font-size:16px;font-weight:700} .modal .mh .x{margin-left:auto;font-size:22px;color:var(--muted);background:none;border:none;line-height:1}
@@ -126,12 +134,12 @@
 
   /* toast */
   #toast{position:fixed;bottom:24px;right:24px;z-index:300;display:flex;flex-direction:column;gap:10px}
-  .toast{background:#0f172a;color:#fff;padding:13px 18px;border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.25);display:flex;align-items:center;gap:10px;animation:slide .25s;max-width:340px}
-  .toast.ok{background:#15803d}.toast.warn{background:#b45309}.toast.err{background:#b91c1c}
+  .toast{background:var(--sidebar);color:#fff;padding:13px 18px;border-radius:12px;box-shadow:var(--shadow-lg);display:flex;align-items:center;gap:10px;animation:slide .25s;max-width:340px}
+  .toast.ok{background:#186e3c}.toast.warn{background:#8a5c06}.toast.err{background:#a02f29}
   @keyframes slide{from{transform:translateX(40px);opacity:0}to{transform:none;opacity:1}}
 
   /* notif dropdown */
-  .notif-panel{position:absolute;top:56px;right:26px;width:340px;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 40px rgba(0,0,0,.15);z-index:50;display:none}
+  .notif-panel{position:absolute;top:56px;right:26px;width:340px;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow-lg);z-index:50;display:none}
   .notif-panel.show{display:block}
   .notif-panel .nh{padding:14px 16px;border-bottom:1px solid var(--line);font-weight:700;display:flex}
   .notif-item{padding:12px 16px;border-bottom:1px solid var(--line);display:flex;gap:10px}
@@ -141,13 +149,13 @@
   .notif-item .tx{font-size:13px}.notif-item .tm{font-size:11px;color:var(--muted);margin-top:2px}
 
   /* badge print */
-  .vbadge{width:320px;border:2px solid var(--brand);border-radius:14px;overflow:hidden;margin:0 auto;box-shadow:var(--shadow)}
-  .vbadge .top{background:var(--brand);color:#fff;padding:14px 18px;text-align:center}
-  .vbadge .top .co{font-size:12px;opacity:.85;letter-spacing:.05em;text-transform:uppercase}
-  .vbadge .top .vt{font-size:20px;font-weight:800;margin-top:2px}
+  .vbadge{width:320px;border:1px solid var(--line);border-radius:16px;overflow:hidden;margin:0 auto;box-shadow:var(--shadow-md)}
+  .vbadge .top{background:var(--sidebar);color:#fff;padding:14px 18px;text-align:center}
+  .vbadge .top .co{font-size:12px;opacity:.85;letter-spacing:.05em;text-transform:uppercase;color:var(--brand)}
+  .vbadge .top .vt{font-size:20px;font-weight:700;margin-top:2px}
   .vbadge .body{padding:20px 18px;text-align:center}
   .vbadge .big-av{width:74px;height:74px;border-radius:50%;margin:0 auto 10px;display:grid;place-items:center;color:#fff;font-size:26px;font-weight:800}
-  .vbadge .nm{font-size:20px;font-weight:800}
+  .vbadge .nm{font-size:20px;font-weight:700}
   .vbadge .cmp{color:var(--muted);margin-bottom:12px}
   .vbadge .meta{text-align:left;font-size:13px;border-top:1px dashed var(--line);padding-top:12px}
   .vbadge .meta div{display:flex;justify-content:space-between;padding:3px 0}
@@ -159,61 +167,61 @@
   .chip{background:var(--bg);border:1px solid var(--line);padding:5px 12px;border-radius:20px;font-size:13px;display:flex;align-items:center;gap:8px}
   .chip .rm{color:var(--muted);cursor:pointer;font-weight:700}
   .kpi-row{display:flex;gap:12px;flex-wrap:wrap}
-  .mini{flex:1;min-width:120px;background:#f8fafc;border:1px solid var(--line);border-radius:10px;padding:14px}
-  .mini .n{font-size:22px;font-weight:800}.mini .l{font-size:12px;color:var(--muted)}
-  .switch-note{background:var(--amber-bg);color:var(--amber);padding:10px 14px;border-radius:9px;font-size:13px;margin-bottom:16px}
+  .mini{flex:1;min-width:120px;background:var(--card-2);border:1px solid var(--line);border-radius:12px;padding:14px}
+  .mini .n{font-size:22px;font-weight:700}.mini .l{font-size:12px;color:var(--muted)}
+  .switch-note{background:var(--amber-bg);color:var(--amber);padding:10px 14px;border-radius:10px;font-size:13px;margin-bottom:16px}
   @media print{.sidebar,.topbar,.no-print{display:none!important}.main{margin:0}.content{padding:0}}
 
   /* ===== DARK MODE ===== */
-  body.dark{--brand:#3b82f6;--brand-dark:#2563eb;--brand-light:#1e293b;--ink:#e5e7eb;--muted:#94a3b8;--line:#273449;--bg:#0b1120;--card:#111a2e;--shadow:0 2px 8px rgba(0,0,0,.55)}
-  body.dark #login{background:linear-gradient(135deg,#0a1a3a,#132a5c 55%,#1e40af)}
-  body.dark .login-card{background:#111a2e;box-shadow:0 20px 60px rgba(0,0,0,.6)}
-  body.dark .inp,body.dark .sel,body.dark .search input,body.dark .k-inp{background:#0f1830;color:var(--ink)}
-  body.dark .btn.ghost{background:#0f1830;color:var(--ink)}
-  body.dark .btn.ghost:hover{background:#1b2740}
+  body.dark{--brand:#D2AE4A;--brand-dark:#B8942E;--brand-light:#2C2A22;--ink:#EDEBE3;--muted:#9C9A93;--line:#333230;--bg:#131211;--card:#1B1A18;--card-2:#201F1C;--shadow:0 2px 8px rgba(0,0,0,.55);--shadow-md:0 8px 22px rgba(0,0,0,.5);--shadow-lg:0 30px 64px rgba(0,0,0,.6)}
+  body.dark #login{background:radial-gradient(circle at 30% 20%,#201d18 0%,#0c0c0c 60%,#050505 100%)}
+  body.dark .login-card{background:var(--card);box-shadow:var(--shadow-lg)}
+  body.dark .inp,body.dark .sel,body.dark .search input,body.dark .k-inp{background:#221f1a;color:var(--ink)}
+  body.dark .btn.ghost{background:#221f1a;color:var(--ink)}
+  body.dark .btn.ghost:hover{background:#2b271f}
   body.dark .topbar,body.dark .stat,body.dark .card,body.dark .modal,body.dark .notif-panel,body.dark .bell{background:var(--card)}
   body.dark .bell{color:var(--ink)}
-  body.dark th{background:#0e1728;color:var(--muted)}
-  body.dark tr:hover td{background:#16223c}
-  body.dark .sidebar{background:#070d19}
-  body.dark .mini{background:#0f1830}
-  body.dark .branch-pill{background:#1e293b;color:#93c5fd}
-  body.dark .b-out{background:#273449;color:#94a3b8}
-  body.dark .demo-chip:hover{background:#1b2740}
+  body.dark th{background:#1c1a17;color:var(--muted)}
+  body.dark tr:hover td{background:#221f1a}
+  body.dark .sidebar{background:#0b0b0a}
+  body.dark .mini{background:#221f1a}
+  body.dark .branch-pill{background:#2c2a22;color:var(--brand)}
+  body.dark .b-out{background:#333230;color:#9c9a93}
+  body.dark .demo-chip:hover{background:#2b271f}
   body.dark .modal .mb,body.dark .card .bd{color:var(--ink)}
-  body.dark .k-nda-box{background:#0f1830;color:#cbd5e1}
+  body.dark .k-nda-box{background:#221f1a;color:#cbc8bf}
 
   /* KIOSK / SELF CHECK-IN */
-  #kiosk{position:fixed;inset:0;z-index:200;background:linear-gradient(135deg,#1e3a8a,#2563eb 55%,#3b82f6);display:none;flex-direction:column;align-items:center;justify-content:center;padding:32px;overflow:auto}
+  #kiosk{position:fixed;inset:0;z-index:200;background:radial-gradient(circle at 30% 20%,#2a2620 0%,#161616 55%,#0c0c0c 100%);display:none;flex-direction:column;align-items:center;justify-content:center;padding:32px;overflow:auto}
   #kiosk.show{display:flex}
-  .k-exit{position:fixed;top:16px;right:16px;background:rgba(255,255,255,.15);color:#fff;border:none;padding:9px 14px;border-radius:9px;font-weight:600;backdrop-filter:blur(4px)}
+  .k-exit{position:fixed;top:16px;right:16px;background:rgba(255,255,255,.12);color:#fff;border:none;padding:9px 14px;border-radius:10px;font-weight:600;backdrop-filter:blur(4px)}
   .k-brand{position:fixed;top:18px;left:22px;display:flex;align-items:center;gap:10px}
   .k-brand .pill{background:#fff;border-radius:10px;padding:6px 12px;display:inline-flex}
-  .k-brand .pill img{height:26px} .k-brand .vf{color:#fff;font-weight:800;font-size:16px}
-  .k-card{background:#fff;border-radius:22px;box-shadow:0 30px 70px rgba(0,0,0,.35);width:640px;max-width:96vw;padding:44px 46px;text-align:center;color:var(--ink);animation:pop .2s}
-  .k-card h1{font-size:32px;margin-bottom:8px}
+  .k-brand .pill img{height:26px} .k-brand .vf{color:#fff;font-weight:700;font-size:16px}
+  .k-card{background:#fff;border-radius:24px;box-shadow:var(--shadow-lg);width:640px;max-width:96vw;padding:44px 46px;text-align:center;color:var(--ink);animation:pop .2s}
+  .k-card h1{font-size:32px;margin-bottom:8px;font-weight:700}
   .k-card p.k-sub{color:var(--muted);font-size:17px;margin-bottom:30px}
   .k-choices{display:grid;grid-template-columns:1fr 1fr;gap:18px}
-  .k-choice{border:2px solid var(--line);border-radius:18px;padding:34px 20px;cursor:pointer;transition:.15s;background:#fff}
+  .k-choice{border:1px solid var(--line);border-radius:18px;padding:34px 20px;cursor:pointer;transition:.15s;background:var(--card-2)}
   .k-choice:hover{border-color:var(--brand);background:var(--brand-light);transform:translateY(-3px)}
-  .k-choice .em{font-size:46px;display:block;margin-bottom:12px}
+  .k-choice .em{display:flex;justify-content:center;margin-bottom:12px}
   .k-choice b{font-size:19px;display:block} .k-choice span{color:var(--muted);font-size:14px}
   .k-field{text-align:left;margin-bottom:18px}
-  .k-field label{display:block;font-weight:700;font-size:14px;margin-bottom:7px;color:#334155}
-  .k-inp{width:100%;padding:16px 16px;border:2px solid var(--line);border-radius:12px;font-size:17px;outline:none}
+  .k-field label{display:block;font-weight:700;font-size:14px;margin-bottom:7px;color:var(--ink-2)}
+  .k-inp{width:100%;padding:16px 16px;border:1px solid var(--line);border-radius:12px;font-size:17px;outline:none}
   .k-inp:focus{border-color:var(--brand);box-shadow:0 0 0 4px var(--brand-light)}
   .k-row2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
   .k-chips{display:flex;flex-wrap:wrap;gap:10px}
-  .k-chip{padding:12px 20px;border:2px solid var(--line);border-radius:30px;font-size:16px;cursor:pointer;transition:.12s}
+  .k-chip{padding:12px 20px;border:1px solid var(--line);border-radius:30px;font-size:16px;cursor:pointer;transition:.12s}
   .k-chip.on{background:var(--brand);color:#fff;border-color:var(--brand)}
   .k-actions{display:flex;gap:14px;margin-top:28px}
   .k-big{flex:1;padding:18px;border:none;border-radius:14px;font-size:19px;font-weight:700;background:var(--brand);color:#fff;transition:.15s}
   .k-big:hover{background:var(--brand-dark)}
-  .k-big.ghost{background:#fff;color:var(--ink);border:2px solid var(--line)}
+  .k-big.ghost{background:#fff;color:var(--ink);border:1px solid var(--line)}
   .k-big.ghost:hover{background:var(--bg)}
-  .k-success .em{font-size:80px;margin-bottom:8px;display:block}
-  .k-badge-no{font-size:44px;font-weight:900;color:var(--brand);letter-spacing:.02em;margin:10px 0}
-  .k-nda-box{text-align:left;border:2px solid var(--line);border-radius:14px;padding:20px;max-height:230px;overflow:auto;background:#f8fafc;font-size:15px;color:#475569;line-height:1.6}
+  .k-success .em{margin-bottom:8px}
+  .k-badge-no{font-size:44px;font-weight:700;color:var(--brand);letter-spacing:.02em;margin:10px 0}
+  .k-nda-box{text-align:left;border:1px solid var(--line);border-radius:14px;padding:20px;max-height:230px;overflow:auto;background:var(--card-2);font-size:15px;color:var(--ink-2);line-height:1.6}
   .k-steps{display:flex;justify-content:center;gap:8px;margin-bottom:22px}
   .k-dot{width:9px;height:9px;border-radius:50%;background:var(--line)} .k-dot.on{background:var(--brand);width:26px;border-radius:6px}
 </style>
@@ -251,8 +259,8 @@
       <h2 id="pageTitle">Dashboard</h2>
       <div class="spacer"></div>
       <select class="sel" id="branchSel" onchange="setBranch(this.value)"></select>
-      <button class="bell" id="themeBtn" onclick="toggleTheme()" title="Toggle dark mode">🌙</button>
-      <button class="bell" onclick="toggleNotif(event)">🔔<span class="cnt" id="notifCnt">0</span></button>
+      <button class="bell" id="themeBtn" onclick="toggleTheme()" title="Toggle dark mode"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/></svg></button>
+      <button class="bell" onclick="toggleNotif(event)"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 10a6 6 0 1 1 12 0c0 4 1.4 5.6 2 6.3H4c.6-.7 2-2.3 2-6.3z"/><path d="M9.7 19a2.3 2.3 0 0 0 4.6 0"/></svg><span class="cnt" id="notifCnt">0</span></button>
       <div class="who">
         <div class="avatar" id="userAv">A</div>
         <div><div class="nm" id="userNm">Admin</div><div class="rl" id="userRl">admin</div></div>
@@ -270,7 +278,7 @@
 <!-- ================= KIOSK ================= -->
 <div id="kiosk">
   <div class="k-brand"><span class="pill"><img src="https://brndme.in/wp-content/uploads/2025/01/cropped-BRND-ME-1.png" alt="BRND.ME" onerror="this.parentNode.innerHTML='<b>BRND.ME</b>'"></span><span class="vf">VisitorFlow</span></div>
-  <button class="k-exit" onclick="exitKiosk()">✕ Exit kiosk</button>
+  <button class="k-exit" onclick="exitKiosk()"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="vertical-align:-1px;margin-right:4px"><path d="M5 5l14 14M19 5L5 19"/></svg>Exit kiosk</button>
   <div id="kioskBody"></div>
 </div>
 
@@ -278,6 +286,34 @@
 
 <script>
 /* ============================ DATA ============================ */
+const ICONS = {
+  grid:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
+  mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>',
+  folder:'<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"/>',
+  check:'<circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.5 2.5L16 9"/>',
+  package:'<path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/>',
+  truck:'<rect x="1" y="7" width="13" height="10" rx="1.5"/><path d="M14 10h4l3 3v4h-7z"/><circle cx="6" cy="19" r="1.7"/><circle cx="17" cy="19" r="1.7"/>',
+  login:'<path d="M11 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h5"/><path d="M15 16l4-4-4-4"/><path d="M19 12H9"/>',
+  idcard:'<rect x="2" y="5" width="20" height="14" rx="2"/><circle cx="8" cy="12" r="2"/><path d="M6 16.5c.5-1.6 1.7-2.5 3.5-2.5s3 .9 3.5 2.5"/><path d="M14 9.5h5M14 13.5h5"/>',
+  filetext:'<path d="M6 3h8l5 5v13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M9 12h6M9 16h6M9 8h2"/>',
+  pin:'<path d="M12 21s7-6.5 7-11.5a7 7 0 1 0-14 0C5 14.5 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.4"/>',
+  alert:'<path d="M12 3l10 18H2L12 3z"/><path d="M12 10v4"/><path d="M12 17.2v.1"/>',
+  users:'<circle cx="8.5" cy="8" r="3.3"/><path d="M2.5 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><path d="M15.5 6a3.2 3.2 0 0 1 0 6.3"/><path d="M17.5 14.6c2.6.5 4 2.3 4 5.4"/>',
+  gear:'<circle cx="12" cy="12" r="3.2"/><path d="M12 3v2.2M12 18.8V21M4.6 6.6l1.6 1.6M17.8 15.8l1.6 1.6M3 12h2.2M18.8 12H21M4.6 17.4l1.6-1.6M17.8 8.2l1.6-1.6"/>',
+  moon:'<path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/>',
+  sun:'<circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.4M12 19.1v2.4M4.2 4.2l1.7 1.7M18.1 18.1l1.7 1.7M2.5 12h2.4M19.1 12h2.4M4.2 19.8l1.7-1.7M18.1 5.9l1.7-1.7"/>',
+  bell:'<path d="M6 10a6 6 0 1 1 12 0c0 4 1.4 5.6 2 6.3H4c.6-.7 2-2.3 2-6.3z"/><path d="M9.7 19a2.3 2.3 0 0 0 4.6 0"/>',
+  x:'<path d="M5 5l14 14M19 5L5 19"/>',
+  inbox:'<path d="M3 12h5l2 3h4l2-3h5"/><path d="M5.5 5h13l2.5 7v6a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-6l2.5-7z"/>',
+  usercheck:'<circle cx="9" cy="8" r="3.3"/><path d="M3.5 20c0-3.3 2.5-5.5 5.5-5.5s5.5 2.2 5.5 5.5"/><path d="M16.5 11l1.7 1.7L21.5 9"/>',
+  search:'<circle cx="10.5" cy="10.5" r="6.5"/><path d="M20 20l-4.8-4.8"/>',
+  clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>',
+  arrowleft:'<path d="M19 12H5M5 12l6-6M5 12l6 6"/>',
+  clipboard:'<rect x="5" y="4" width="14" height="17" rx="2"/><rect x="8.5" y="2.3" width="7" height="3.4" rx="1"/><path d="M8.5 11h7M8.5 15h7"/>',
+  shield:'<path d="M12 3l7 3v6c0 4.5-3 8-7 9-4-1-7-4.5-7-9V6l7-3z"/>',
+  printer:'<path d="M6 9V3h12v6"/><rect x="4" y="9" width="16" height="8" rx="1.5"/><rect x="7" y="14" width="10" height="7"/>',
+};
+function ic(name,size){size=size||18;return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${ICONS[name]||''}</svg>`;}
 const ROLES = {
   admin:{label:'Administrator', color:'#2563eb'},
   reception:{label:'Receptionist', color:'#7c3aed'},
@@ -286,29 +322,29 @@ const ROLES = {
   kiosk:{label:'Kiosk (Self check-in)', color:'#0f766e'}
 };
 const NAV = [
-  {id:'dashboard', label:'Dashboard', ico:'📊', roles:['admin','reception','security']},
+  {id:'dashboard', label:'Dashboard', ico:'grid', roles:['admin','reception','security']},
   {sec:'Self-service'},
-  {id:'myinvites', label:'Invite a visitor', ico:'✉️', roles:['employee']},
-  {id:'myvisitors', label:'My visitors', ico:'📁', roles:['employee']},
-  {id:'myapprovals', label:'Visitor approvals', ico:'✅', roles:['employee'], badge:'myapprovals'},
-  {id:'mydeliveries', label:'My mailroom', ico:'📦', roles:['employee']},
-  {id:'mygatepass', label:'Request gate pass', ico:'🚚', roles:['employee']},
+  {id:'myinvites', label:'Invite a visitor', ico:'mail', roles:['employee']},
+  {id:'myvisitors', label:'My visitors', ico:'folder', roles:['employee']},
+  {id:'myapprovals', label:'Visitor approvals', ico:'check', roles:['employee'], badge:'myapprovals'},
+  {id:'mydeliveries', label:'My mailroom', ico:'package', roles:['employee']},
+  {id:'mygatepass', label:'Request gate pass', ico:'truck', roles:['employee']},
   {sec:'Front desk'},
-  {id:'checkin', label:'Check-in / out', ico:'🚪', roles:['admin','reception']},
-  {id:'invites', label:'Pre-registration', ico:'✉️', roles:['admin','reception']},
-  {id:'approvals', label:'Approvals', ico:'✅', roles:['admin','reception'], badge:'approvals'},
-  {id:'badges', label:'Badges', ico:'🪪', roles:['admin','reception']},
-  {id:'nda', label:'NDA / Documents', ico:'📝', roles:['admin','reception']},
-  {id:'deliveries', label:'Mailroom / Deliveries', ico:'📦', roles:['admin','reception','security'], badge:'deliveries'},
+  {id:'checkin', label:'Check-in / out', ico:'login', roles:['admin','reception']},
+  {id:'invites', label:'Pre-registration', ico:'mail', roles:['admin','reception']},
+  {id:'approvals', label:'Approvals', ico:'check', roles:['admin','reception'], badge:'approvals'},
+  {id:'badges', label:'Badges', ico:'idcard', roles:['admin','reception']},
+  {id:'nda', label:'NDA / Documents', ico:'filetext', roles:['admin','reception']},
+  {id:'deliveries', label:'Mailroom / Deliveries', ico:'package', roles:['admin','reception','security'], badge:'deliveries'},
   {sec:'Material movement'},
-  {id:'gatepass', label:'Gate passes', ico:'🚚', roles:['admin','reception','security'], badge:'gatepass'},
+  {id:'gatepass', label:'Gate passes', ico:'truck', roles:['admin','reception','security'], badge:'gatepass'},
   {sec:'Monitoring'},
-  {id:'onpremise', label:'Live on-premise', ico:'📍', roles:['admin','reception','security']},
-  {id:'watchlist', label:'Watchlist', ico:'⚠️', roles:['admin','security']},
-  {id:'visitors', label:'Visitor log', ico:'📁', roles:['admin','reception','security']},
+  {id:'onpremise', label:'Live on-premise', ico:'pin', roles:['admin','reception','security']},
+  {id:'watchlist', label:'Watchlist', ico:'alert', roles:['admin','security']},
+  {id:'visitors', label:'Visitor log', ico:'folder', roles:['admin','reception','security']},
   {sec:'Administration'},
-  {id:'users', label:'Users & roles', ico:'👥', roles:['admin']},
-  {id:'settings', label:'Workplace setup', ico:'⚙️', roles:['admin']}
+  {id:'users', label:'Users & roles', ico:'users', roles:['admin']},
+  {id:'settings', label:'Workplace setup', ico:'gear', roles:['admin']}
 ];
 
 const PALETTE=['#2563eb','#7c3aed','#0891b2','#16a34a','#d97706','#db2777','#ea580c','#0d9488'];
@@ -440,7 +476,7 @@ function buildNav(){
     if(!n.roles.includes(SESSION.role)) return;
     if(pendingSec){ html+=`<div class="nav-sec">${pendingSec}</div>`; pendingSec=null; }
     html+=`<div class="nav-item" data-id="${n.id}" onclick="go('${n.id}')">
-      <span class="ico">${n.ico}</span> ${n.label}
+      <span class="ico">${ic(n.ico,17)}</span> ${n.label}
       ${n.badge?`<span class="nav-badge" id="navb-${n.id}" style="display:none"></span>`:''}
     </div>`;
   });
@@ -456,7 +492,7 @@ function go(id){ if(!can(id))return; CURRENT=id; render(); }
 function setBranch(b){ BRANCH=b; render(); }
 
 /* ---- Dark mode ---- */
-function applyTheme(t){ document.body.classList.toggle('dark', t==='dark'); const b=document.getElementById('themeBtn'); if(b)b.textContent=t==='dark'?'☀️':'🌙'; }
+function applyTheme(t){ document.body.classList.toggle('dark', t==='dark'); const b=document.getElementById('themeBtn'); if(b)b.innerHTML=ic(t==='dark'?'sun':'moon',17); }
 function toggleTheme(){ const dark=!document.body.classList.contains('dark'); const t=dark?'dark':'light'; localStorage.setItem('vms_theme',t); applyTheme(t); toast(dark?'Dark mode on':'Light mode on','ok'); }
 
 /* helper: visitors in current branch */
@@ -510,15 +546,15 @@ function viewDashboard(c){
   const exp=invs().filter(i=>i.status==='expected').length;
   const totalToday=v.filter(x=>x.date===today()).length;
   const recent=[...v].filter(x=>x.checkIn).sort((a,b)=>(b.checkIn||'').localeCompare(a.checkIn||'')).slice(0,6);
-  const secNote = SESSION.role==='security'?`<div class="switch-note">🛡️ Security view — you can monitor on-premise visitors and watchlist, but cannot register or approve visitors.</div>`:'';
+  const secNote = SESSION.role==='security'?`<div class="switch-note" style="display:flex;gap:8px;align-items:flex-start"><span style="flex:none;margin-top:1px">${ic('shield',15)}</span><span>Security view — you can monitor on-premise visitors and watchlist, but cannot register or approve visitors.</span></div>`:'';
   c.innerHTML=`
   ${secNote}
   <div class="grid stats">
-    ${statCard(totalToday,'Total today','📋','#eff6ff','#2563eb')}
-    ${statCard(inN,'On premise','🟢','#dcfce7','#16a34a')}
-    ${statCard(outN,'Checked out','⬅️','#f1f5f9','#64748b')}
-    ${statCard(exp,'Expected','⏳','#fef3c7','#d97706')}
-    ${statCard(pend,'Pending approval','🔔','#fee2e2','#dc2626')}
+    ${statCard(totalToday,'Total today',ic('clipboard',18),'var(--brand-light)','var(--brand-strong)')}
+    ${statCard(inN,'On premise',ic('pin',18),'var(--green-bg)','var(--green)')}
+    ${statCard(outN,'Checked out',ic('arrowleft',18),'var(--line-2)','var(--muted)')}
+    ${statCard(exp,'Expected',ic('clock',18),'var(--amber-bg)','var(--amber)')}
+    ${statCard(pend,'Pending approval',ic('bell',18),'var(--red-bg)','var(--red)')}
   </div>
   <div class="grid two-col" style="margin-top:16px">
     <div class="card">
@@ -562,9 +598,9 @@ function viewCheckin(c){
   <div class="toolbar">
     <button class="btn" onclick="checkinModal()">＋ Register walk-in visitor</button>
     <button class="btn ghost" onclick="go('invites')">Check in a pre-registered guest</button>
-    <button class="btn ghost" onclick="launchKiosk()">🖥 Launch self check-in kiosk</button>
+    <button class="btn ghost" onclick="launchKiosk()"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:5px"><rect x="2" y="4" width="20" height="13" rx="1.5"/><path d="M8 21h8M12 17v4"/></svg>Launch self check-in kiosk</button>
     <div class="spacer"></div>
-    <div class="search"><span class="i">🔎</span><input id="ciSearch" placeholder="Search on-premise..." oninput="render()"></div>
+    <div class="search"><span class="i">${ic('search',15)}</span><input id="ciSearch" placeholder="Search on-premise..." oninput="render()"></div>
   </div>
   <div class="card"><div class="hd"><h3>Currently on premise (${v.length})</h3></div>
   <div style="overflow:auto">
@@ -700,12 +736,12 @@ function viewMyInvites(c){
   const arrived=list.filter(i=>i.status==='arrived').length;
   const pkgs=myDeliveries();
   c.innerHTML=`
-  ${pkgs.length?`<div class="switch-note">📦 You have ${pkgs.length} delivery(ies) waiting at the front desk: ${pkgs.map(p=>`${p.type} from ${p.courier} (${p.ref})`).join(', ')}.</div>`:''}
-  <div class="switch-note">✉️ Invite anyone visiting you. They'll get a QR code for contactless self check-in at the front-desk kiosk.</div>
+  ${pkgs.length?`<div class="switch-note" style="display:flex;gap:8px;align-items:flex-start"><span style="flex:none;margin-top:1px">${ic('package',15)}</span><span>You have ${pkgs.length} delivery(ies) waiting at the front desk: ${pkgs.map(p=>`${p.type} from ${p.courier} (${p.ref})`).join(', ')}.</span></div>`:''}
+  <div class="switch-note" style="display:flex;gap:8px;align-items:flex-start"><span style="flex:none;margin-top:1px">${ic('mail',15)}</span><span>Invite anyone visiting you. They'll get a QR code for contactless self check-in at the front-desk kiosk.</span></div>
   <div class="grid stats" style="grid-template-columns:repeat(3,1fr);margin-bottom:16px">
-    ${statCard(list.length,'Total invites','✉️','#eff6ff','#2563eb')}
-    ${statCard(expected,'Expected','⏳','#fef3c7','#d97706')}
-    ${statCard(arrived,'Arrived','✅','#dcfce7','#16a34a')}
+    ${statCard(list.length,'Total invites',ic('mail',18),'var(--brand-light)','var(--brand-strong)')}
+    ${statCard(expected,'Expected',ic('clock',18),'var(--amber-bg)','var(--amber)')}
+    ${statCard(arrived,'Arrived',ic('check',18),'var(--green-bg)','var(--green)')}
   </div>
   <div class="toolbar"><button class="btn" onclick="myInviteModal()">＋ Invite a visitor</button><div class="spacer"></div></div>
   <div class="card"><div class="hd"><h3>Your invitations</h3></div><div style="overflow:auto">
@@ -748,12 +784,12 @@ function viewMyVisitors(c){
   const out=list.filter(v=>v.status==='checked-out').length;
   const todayN=list.filter(v=>v.date===today()).length;
   c.innerHTML=`
-  <div class="switch-note">📁 Everyone visiting you — live check-in status with arrival and departure times. You're notified the moment a guest of yours checks in.</div>
+  <div class="switch-note" style="display:flex;gap:8px;align-items:flex-start"><span style="flex:none;margin-top:1px">${ic('folder',15)}</span><span>Everyone visiting you — live check-in status with arrival and departure times. You're notified the moment a guest of yours checks in.</span></div>
   <div class="grid stats" style="grid-template-columns:repeat(4,1fr);margin-bottom:16px">
-    ${statCard(onPrem,'On premise now','🟢','#dcfce7','#16a34a')}
-    ${statCard(pend,'Awaiting your approval','⏳','#fef3c7','#d97706')}
+    ${statCard(onPrem,'On premise now',ic('pin',18),'var(--green-bg)','var(--green)')}
+    ${statCard(pend,'Awaiting your approval',ic('clock',18),'var(--amber-bg)','var(--amber)')}
     ${statCard(out,'Checked out','⬅️','#f1f5f9','#64748b')}
-    ${statCard(todayN,'Total today','📋','#eff6ff','#2563eb')}
+    ${statCard(todayN,'Total today',ic('clipboard',18),'var(--brand-light)','var(--brand-strong)')}
   </div>
   <div class="card"><div class="hd"><h3>Your visitors (${list.length})</h3></div><div style="overflow:auto">
   ${list.length?`<table><thead><tr><th>Visitor</th><th>Company</th><th>Purpose</th><th>Date</th><th>Check-in</th><th>Check-out</th><th>Badge</th><th>Status</th></tr></thead><tbody>
@@ -769,10 +805,10 @@ function viewMyApprovals(c){
   const p=myPendingVisitors();
   const onPrem=DB.visitors.filter(v=>v.branch===BRANCH&&v.host===SESSION.name&&v.status==='checked-in').length;
   c.innerHTML=`
-  <div class="switch-note">✅ When a visitor arrives to meet you and host approval is required, they wait here until you decide. Approve to let them in (a badge is issued automatically), or reject to deny entry. You're notified the moment someone needs your go-ahead.</div>
+  <div class="switch-note" style="display:flex;gap:8px;align-items:flex-start"><span style="flex:none;margin-top:1px">${ic('check',15)}</span><span>When a visitor arrives to meet you and host approval is required, they wait here until you decide. Approve to let them in (a badge is issued automatically), or reject to deny entry. You're notified the moment someone needs your go-ahead.</span></div>
   <div class="grid stats" style="grid-template-columns:repeat(2,1fr);margin-bottom:16px">
-    ${statCard(p.length,'Awaiting your approval','⏳','#fef3c7','#d97706')}
-    ${statCard(onPrem,'Your visitors on premise','🟢','#dcfce7','#16a34a')}
+    ${statCard(p.length,'Awaiting your approval',ic('clock',18),'var(--amber-bg)','var(--amber)')}
+    ${statCard(onPrem,'Your visitors on premise',ic('pin',18),'var(--green-bg)','var(--green)')}
   </div>
   <div class="card"><div class="hd"><h3>Visitors awaiting your approval (${p.length})</h3></div><div style="overflow:auto">
   ${p.length?`<table><thead><tr><th>Visitor</th><th>Company</th><th>Purpose</th><th>Requested</th><th style="text-align:right">Decision</th></tr></thead><tbody>
@@ -780,7 +816,7 @@ function viewMyApprovals(c){
   <td>${x.company}</td><td>${x.purpose}</td><td>${x.date}</td>
   <td style="text-align:right;white-space:nowrap">
     <button class="btn ok sm" onclick="approve('${x.id}')">✓ Approve</button>
-    <button class="btn danger sm" onclick="reject('${x.id}')">✕ Reject</button></td></tr>`).join('')}
+    <button class="btn danger sm" onclick="reject('${x.id}')"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" style="vertical-align:-1px;margin-right:3px"><path d="M5 5l14 14M19 5L5 19"/></svg>Reject</button></td></tr>`).join('')}
   </tbody></table>`:emptyState('🎉 Nothing awaiting your approval','You\'ll be notified when a visitor needs your sign-off')}
   </div></div>`;
 }
@@ -792,11 +828,11 @@ function viewMyDeliveries(c){
   const awaiting=list.filter(d=>d.status==='awaiting').length;
   const collected=list.filter(d=>d.status==='collected').length;
   c.innerHTML=`
-  <div class="switch-note">📦 Parcels, letters and packages received for you at the front desk. Collect awaiting items from reception — they're notified to hold them for you.</div>
+  <div class="switch-note" style="display:flex;gap:8px;align-items:flex-start"><span style="flex:none;margin-top:1px">${ic('package',15)}</span><span>Parcels, letters and packages received for you at the front desk. Collect awaiting items from reception — they're notified to hold them for you.</span></div>
   <div class="grid stats" style="grid-template-columns:repeat(3,1fr);margin-bottom:16px">
-    ${statCard(list.length,'Total for you','📦','#eff6ff','#2563eb')}
-    ${statCard(awaiting,'Awaiting your pickup','⏳','#fef3c7','#d97706')}
-    ${statCard(collected,'Collected','✅','#dcfce7','#16a34a')}
+    ${statCard(list.length,'Total for you',ic('package',18),'var(--brand-light)','var(--brand-strong)')}
+    ${statCard(awaiting,'Awaiting your pickup',ic('clock',18),'var(--amber-bg)','var(--amber)')}
+    ${statCard(collected,'Collected',ic('check',18),'var(--green-bg)','var(--green)')}
   </div>
   <div class="card"><div class="hd"><h3>Your mailroom items (${list.length})</h3></div><div style="overflow:auto">
   ${list.length?`<table><thead><tr><th>Ref</th><th>Courier / sender</th><th>Type</th><th>Received</th><th>Logged by</th><th>Status</th></tr></thead><tbody>
@@ -816,7 +852,7 @@ function viewApprovals(c){
   <td>${x.host}</td><td>${x.purpose}</td><td>${x.date}</td>
   <td style="text-align:right;white-space:nowrap">
     <button class="btn ok sm" onclick="approve('${x.id}')">✓ Approve</button>
-    <button class="btn danger sm" onclick="reject('${x.id}')">✕ Reject</button></td></tr>`).join('')}
+    <button class="btn danger sm" onclick="reject('${x.id}')"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" style="vertical-align:-1px;margin-right:3px"><path d="M5 5l14 14M19 5L5 19"/></svg>Reject</button></td></tr>`).join('')}
   </tbody></table>`:emptyState('🎉 No pending approvals','All caught up')}
   </div></div>`;
 }
@@ -829,7 +865,7 @@ function reject(id){ const v=DB.visitors.find(x=>x.id===id); v.status='rejected'
 /* ============================ BADGES ============================ */
 function viewBadges(c){
   const v=vis().filter(x=>x.badge);
-  c.innerHTML=`<div class="toolbar"><div class="spacer"></div><div class="search"><span class="i">🔎</span><input placeholder="Search visitors with badges..." oninput="render()"></div></div>
+  c.innerHTML=`<div class="toolbar"><div class="spacer"></div><div class="search"><span class="i">${ic('search',15)}</span><input placeholder="Search visitors with badges..." oninput="render()"></div></div>
   <div class="card"><div class="hd"><h3>Issued badges</h3></div><div style="overflow:auto">
   ${v.length?`<table><thead><tr><th>Badge</th><th>Visitor</th><th>Host</th><th>Status</th><th></th></tr></thead><tbody>
   ${v.map(x=>`<tr><td><b>${x.badge}</b></td><td><div class="v-name">${vAv(x.name)}<b>${x.name}</b></div></td><td>${x.host}</td><td>${stBadge(x.status)}</td>
@@ -857,7 +893,7 @@ function showBadge(id){
         ${qrSVG(x.badge)}
       </div>
     </div>
-  `,`<button class="btn ghost" onclick="closeModal()">Close</button><button class="btn" onclick="window.print()">🖨 Print badge</button>`);
+  `,`<button class="btn ghost" onclick="closeModal()">Close</button><button class="btn" onclick="window.print()"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:4px"><path d="M6 9V3h12v6"/><rect x="4" y="9" width="16" height="8" rx="1.5"/><rect x="7" y="14" width="10" height="7"/></svg>Print badge</button>`);
 }
 
 /* ============================ NDA ============================ */
@@ -866,9 +902,9 @@ function viewNDA(c){
   const signed=v.filter(x=>x.nda).length;
   c.innerHTML=`
   <div class="grid stats" style="grid-template-columns:repeat(3,1fr);margin-bottom:16px">
-    ${statCard(v.length,'Visitors requiring NDA','📝','#eff6ff','#2563eb')}
-    ${statCard(signed,'Signed','✅','#dcfce7','#16a34a')}
-    ${statCard(v.length-signed,'Awaiting signature','⏳','#fef3c7','#d97706')}
+    ${statCard(v.length,'Visitors requiring NDA',ic('filetext',18),'var(--brand-light)','var(--brand-strong)')}
+    ${statCard(signed,'Signed',ic('check',18),'var(--green-bg)','var(--green)')}
+    ${statCard(v.length-signed,'Awaiting signature',ic('clock',18),'var(--amber-bg)','var(--amber)')}
   </div>
   <div class="card"><div class="hd"><h3>NDA / document status</h3><div class="spacer"></div>
     <button class="btn ghost sm" onclick="docModal()">＋ Upload document template</button></div>
@@ -907,11 +943,11 @@ function viewDeliveries(c){
   const collectedToday=dels().filter(d=>d.status==='collected'&&d.date===today()).length;
   const canManage=SESSION.role!=='security';
   c.innerHTML=`
-  <div class="switch-note">📦 Log incoming parcels, letters and packages. The recipient is notified automatically and can be marked as collected on pickup.${SESSION.role==='security'?' (Security has view-only access.)':''}</div>
+  <div class="switch-note" style="display:flex;gap:8px;align-items:flex-start"><span style="flex:none;margin-top:1px">${ic('package',15)}</span><span>Log incoming parcels, letters and packages. The recipient is notified automatically and can be marked as collected on pickup.${SESSION.role==='security'?' (Security has view-only access.)':''}</span></div>
   <div class="grid stats" style="grid-template-columns:repeat(3,1fr);margin-bottom:16px">
-    ${statCard(dels().length,'Total logged','📦','#eff6ff','#2563eb')}
-    ${statCard(awaiting,'Awaiting collection','⏳','#fef3c7','#d97706')}
-    ${statCard(collectedToday,'Collected today','✅','#dcfce7','#16a34a')}
+    ${statCard(dels().length,'Total logged',ic('package',18),'var(--brand-light)','var(--brand-strong)')}
+    ${statCard(awaiting,'Awaiting collection',ic('clock',18),'var(--amber-bg)','var(--amber)')}
+    ${statCard(collectedToday,'Collected today',ic('check',18),'var(--green-bg)','var(--green)')}
   </div>
   <div class="toolbar">
     ${canManage?`<button class="btn" onclick="deliveryModal()">＋ Log a delivery</button>`:''}
@@ -1008,10 +1044,10 @@ function viewGatePass(c){
   const overdue=all.filter(g=>g.category==='returnable'&&g.status==='exited'&&g.expectedReturn&&g.expectedReturn<today()).length;
   c.innerHTML=`
   <div class="grid stats" style="grid-template-columns:repeat(4,1fr);margin-bottom:16px">
-    ${statCard(all.length,'Total gate passes','🚚','#eff6ff','#2563eb')}
-    ${statCard(pending,'Pending approval','⏳','#fef3c7','#d97706')}
-    ${statCard(out,'Currently out','📤','#dcfce7','#16a34a')}
-    ${statCard(overdue,'Overdue returns','⚠️','#fee2e2','#dc2626')}
+    ${statCard(all.length,'Total gate passes',ic('truck',18),'var(--brand-light)','var(--brand-strong)')}
+    ${statCard(pending,'Pending approval',ic('clock',18),'var(--amber-bg)','var(--amber)')}
+    ${statCard(out,'Currently out',ic('arrowleft',18),'var(--green-bg)','var(--green)')}
+    ${statCard(overdue,'Overdue returns',ic('alert',18),'var(--red-bg)','var(--red)')}
   </div>
   <div class="toolbar">
     <button class="btn" onclick="gpModal()">＋ New gate pass</button>
@@ -1101,7 +1137,7 @@ function showGatePass(id){
         ${qrSVG(g.code)}
       </div>
     </div>
-  `,`<button class="btn ghost" onclick="closeModal()">Close</button><button class="btn" onclick="window.print()">🖨 Print pass</button>`);
+  `,`<button class="btn ghost" onclick="closeModal()">Close</button><button class="btn" onclick="window.print()"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:4px"><path d="M6 9V3h12v6"/><rect x="4" y="9" width="16" height="8" rx="1.5"/><rect x="7" y="14" width="10" height="7"/></svg>Print pass</button>`);
 }
 function exportGatePasses(){
   const rows=[['Code','Type','Category','Material','Qty','Unit','Requested by','Department','Carrier','Vehicle','Purpose','Branch','Date','Expected return','Status','Approved by','Approved time','Gate by','Gate time','Return time']];
@@ -1118,11 +1154,11 @@ function viewMyGatePass(c){
   const pending=list.filter(g=>g.status==='pending').length;
   const out=list.filter(g=>g.status==='exited').length;
   c.innerHTML=`
-  <div class="switch-note">🚚 Request a gate pass to take material out of (or bring material into) the premises. Admin/reception approve it, then security verifies it at the gate.</div>
+  <div class="switch-note" style="display:flex;gap:8px;align-items:flex-start"><span style="flex:none;margin-top:1px">${ic('truck',15)}</span><span>Request a gate pass to take material out of (or bring material into) the premises. Admin/reception approve it, then security verifies it at the gate.</span></div>
   <div class="grid stats" style="grid-template-columns:repeat(3,1fr);margin-bottom:16px">
-    ${statCard(list.length,'Total requests','🚚','#eff6ff','#2563eb')}
-    ${statCard(pending,'Pending approval','⏳','#fef3c7','#d97706')}
-    ${statCard(out,'Currently out','📤','#dcfce7','#16a34a')}
+    ${statCard(list.length,'Total requests',ic('truck',18),'var(--brand-light)','var(--brand-strong)')}
+    ${statCard(pending,'Pending approval',ic('clock',18),'var(--amber-bg)','var(--amber)')}
+    ${statCard(out,'Currently out',ic('arrowleft',18),'var(--green-bg)','var(--green)')}
   </div>
   <div class="toolbar"><button class="btn" onclick="myGpModal()">＋ Request gate pass</button><div class="spacer"></div></div>
   <div class="card"><div class="hd"><h3>Your gate passes</h3></div>${renderGpTable(list)}</div>`;
@@ -1164,11 +1200,11 @@ function saveMyGP(){
 function viewOnPremise(c){
   const v=vis().filter(x=>x.status==='checked-in');
   c.innerHTML=`
-  <div class="switch-note">📍 Live view — auto reflects current on-site visitors. ${SESSION.role==='security'?'Alert the front desk of any watchlist match.':''}</div>
+  <div class="switch-note" style="display:flex;gap:8px;align-items:flex-start"><span style="flex:none;margin-top:1px">${ic('pin',15)}</span><span>Live view — auto reflects current on-site visitors. ${SESSION.role==='security'?'Alert the front desk of any watchlist match.':''}</span></div>
   <div class="grid stats" style="grid-template-columns:repeat(3,1fr);margin-bottom:16px">
-    ${statCard(v.length,'On premise now','🟢','#dcfce7','#16a34a')}
-    ${statCard(v.filter(x=>watchHit(x.name)).length,'Watchlist matches','⚠️','#fee2e2','#dc2626')}
-    ${statCard(new Set(v.map(x=>x.host)).size,'Hosts engaged','👤','#eff6ff','#2563eb')}
+    ${statCard(v.length,'On premise now',ic('pin',18),'var(--green-bg)','var(--green)')}
+    ${statCard(v.filter(x=>watchHit(x.name)).length,'Watchlist matches',ic('alert',18),'var(--red-bg)','var(--red)')}
+    ${statCard(new Set(v.map(x=>x.host)).size,'Hosts engaged',ic('users',18),'var(--brand-light)','var(--brand-strong)')}
   </div>
   <div class="card"><div class="hd"><h3>Visitors currently inside</h3></div><div style="overflow:auto">
   ${v.length?`<table><thead><tr><th>Visitor</th><th>Company</th><th>Host</th><th>Since</th><th>Badge</th><th>Flag</th></tr></thead><tbody>
@@ -1210,7 +1246,7 @@ function viewVisitors(c){
   if(logFilter.date)list=list.filter(v=>v.date===logFilter.date);
   c.innerHTML=`
   <div class="toolbar">
-    <div class="search"><span class="i">🔎</span><input value="${logFilter.q}" placeholder="Search name, company, host..." oninput="logFilter.q=this.value;render();focusEnd(this)"></div>
+    <div class="search"><span class="i">${ic('search',15)}</span><input value="${logFilter.q}" placeholder="Search name, company, host..." oninput="logFilter.q=this.value;render();focusEnd(this)"></div>
     <select class="sel" onchange="logFilter.status=this.value;render()">
       <option value="">All statuses</option>
       ${['checked-in','checked-out','pending','rejected'].map(s=>`<option value="${s}"${logFilter.status===s?' selected':''}>${s}</option>`).join('')}
@@ -1248,7 +1284,7 @@ function viewUsers(c){
   if(userFilter.role)list=list.filter(u=>u.role===userFilter.role);
   c.innerHTML=`<div class="toolbar">
     <button class="btn" onclick="userModal()">＋ Add user</button>
-    <div class="search"><span class="i">🔎</span><input value="${userFilter.q}" placeholder="Search name, email, department..." oninput="userFilter.q=this.value;render();focusEnd(this)"></div>
+    <div class="search"><span class="i">${ic('search',15)}</span><input value="${userFilter.q}" placeholder="Search name, email, department..." oninput="userFilter.q=this.value;render();focusEnd(this)"></div>
     <select class="sel" onchange="userFilter.role=this.value;render()">
       <option value="">All roles</option>
       ${Object.keys(ROLES).map(r=>`<option value="${r}"${userFilter.role===r?' selected':''}>${ROLES[r].label}</option>`).join('')}
@@ -1256,7 +1292,7 @@ function viewUsers(c){
     ${(userFilter.q||userFilter.role)?`<button class="btn ghost sm" onclick="userFilter={q:'',role:''};render()">Clear</button>`:''}
     <div class="spacer"></div>
   </div>
-  <div class="switch-note">👥 One directory for everyone. Roles decide what each person can do; <b>any user (except a kiosk device account) can be selected as a host, delivery recipient or gate-pass requester</b> — including admins.</div>
+  <div class="switch-note" style="display:flex;gap:8px;align-items:flex-start"><span style="flex:none;margin-top:1px">${ic('users',15)}</span><span>One directory for everyone. Roles decide what each person can do; <b>any user (except a kiosk device account) can be selected as a host, delivery recipient or gate-pass requester</b> — including admins.</span></div>
   <div class="card"><div class="hd"><h3>Users (${list.length}${list.length!==DB.users.length?' of '+DB.users.length:''})</h3></div><div style="overflow:auto">
   <table><thead><tr><th>Name</th><th>Emp ID</th><th>Email</th><th>Role</th><th>Department</th><th>Branch</th><th></th></tr></thead><tbody>
   ${list.length?list.map(u=>`<tr><td><div class="v-name"><span class="v-avatar" style="background:${ROLES[u.role].color}">${initials(u.name)}</span><b>${u.name}</b></div></td>
@@ -1480,8 +1516,8 @@ function kioskHome(){
     <h1>Welcome to BRND.ME 👋</h1>
     <p class="k-sub">${DB.welcomeMsg}</p>
     <div class="k-choices">
-      <div class="k-choice" onclick="kioskForm(false)"><span class="em">🚶</span><b>I'm a new visitor</b><span>Check in at the desk</span></div>
-      <div class="k-choice" onclick="kioskInvite()"><span class="em">📩</span><b>I have an invitation</b><span>Enter your invite code</span></div>
+      <div class="k-choice" onclick="kioskForm(false)"><span class="em" style="color:var(--brand)">${ic('usercheck',44)}</span><b>I'm a new visitor</b><span>Check in at the desk</span></div>
+      <div class="k-choice" onclick="kioskInvite()"><span class="em" style="color:var(--brand)">${ic('mail',44)}</span><b>I have an invitation</b><span>Enter your invite code</span></div>
     </div>`);
 }
 function kioskInvite(){
@@ -1570,7 +1606,7 @@ function kioskFinish(){
   emailHost(d.host,'Your visitor has checked in','Your visitor has checked in','Guest self-checked in at the kiosk','Your guest has self-checked in at the kiosk and is on the way to you.',[{label:'Visitor',value:d.name},{label:'Company',value:d.company||'—'},{label:'Purpose',value:purpose},{label:'Badge',value:badge},{label:'Time',value:nowTime()}],{text:'🟢 Your visitor is now on premise.',tone:'green'});
   save();
   kBody(`<div class="k-success">
-    <span class="em">✅</span>
+    <span class="em" style="color:var(--green);display:flex;justify-content:center;margin-bottom:8px">${ic('check',56)}</span>
     <h1>You're checked in!</h1>
     <p class="k-sub">Welcome, ${d.name.split(' ')[0]}. <b>${d.host}</b> has been notified and will be with you shortly.</p>
     <div class="k-badge-no">${badge}</div>
@@ -1584,7 +1620,7 @@ function kioskFinish(){
 }
 
 /* ============================ SHARED UI ============================ */
-function emptyState(t,sub){return `<div class="empty"><div class="ico">📭</div><div style="font-weight:600">${t}</div>${sub?`<div>${sub}</div>`:''}</div>`;}
+function emptyState(t,sub){return `<div class="empty"><div class="ico" style="color:var(--line)">${ic('inbox',36)}</div><div style="font-weight:600">${t}</div>${sub?`<div>${sub}</div>`:''}</div>`;}
 function val(id){const e=document.getElementById(id);return e?e.value.trim():'';}
 function purposeToggle(pfx){ const sel=document.getElementById(pfx+'_purpose'); const w=document.getElementById(pfx+'_purpose_other_wrap'); if(sel&&w) w.style.display=(sel.value==='Other')?'':'none'; }
 function purposeVal(pfx){ const sel=document.getElementById(pfx+'_purpose'); if(!sel) return ''; return sel.value==='Other'?(val(pfx+'_purpose_other')||'Other'):sel.value; }
@@ -1592,7 +1628,7 @@ function openModal(title,body,footer){document.getElementById('modal').innerHTML
 function closeModal(){ if(window.FORCE_PW){ window.FORCE_PW=false; document.getElementById('modalBg').classList.remove('show'); logout(); return; } document.getElementById('modalBg').classList.remove('show'); }
 document.getElementById('modalBg').addEventListener('click',e=>{if(e.target.id==='modalBg')closeModal();});
 
-function toast(msg,type){const t=document.createElement('div');t.className='toast '+(type||'');t.innerHTML=(type==='ok'?'✅ ':type==='err'?'⛔ ':type==='warn'?'⚠️ ':'')+msg;document.getElementById('toast').appendChild(t);setTimeout(()=>{t.style.opacity='0';t.style.transform='translateX(40px)';setTimeout(()=>t.remove(),250);},3200);}
+function toast(msg,type){const t=document.createElement('div');t.className='toast '+(type||'');t.textContent=msg;document.getElementById('toast').appendChild(t);setTimeout(()=>{t.style.opacity='0';t.style.transform='translateX(40px)';setTimeout(()=>t.remove(),250);},3200);}
 
 function notify(text,target){DB.notifications.unshift({id:uid(),text,time:nowTime(),read:false,target:target||null});if(DB.notifications.length>30)DB.notifications.pop();save();updateBadges();}
 function myNotifications(){ return DB.notifications.filter(n=>SESSION.role!=='employee'||n.target===SESSION.name); }
